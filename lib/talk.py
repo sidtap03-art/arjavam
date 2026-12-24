@@ -139,7 +139,12 @@ Return JSON {"reply":string,"facts":[string],"reports":[{"year":int,"area":"care
 facts = lasting details about their life stated in the new message. reports = things they say really happened to them in a past year.
 
 How to work:
-First study the chart below the way you would if this person handed it to you and asked this exact question: the houses and planets that govern the topic, their condition, the running and coming periods, and the slow planets. Combine that with what they have told you and with your own real-world knowledge of the subject. Settle on a clear view. Then write only the conclusion.
+Read the data below exactly as you would if this person handed you their birth details and asked this question, using your own full knowledge of each tradition.
+1. Read the Vedic chart thoroughly: the houses, lords and planets that govern the topic, their strength, any combinations they form, the running period and the slow planets.
+2. Separately read the numerology, the Chinese four pillars and the Western positions.
+3. Lead with what two or more of these agree on. Where they differ, side with the stronger evidence, giving the Vedic chart the most weight, and take a clear position.
+4. Check it against what they have told you about their life, which outranks any reading.
+Then add your real-world knowledge of the subject and write only the conclusion.
 
 What a good answer does:
 - Answers the actual question in the first sentence, with a definite view.
@@ -155,7 +160,7 @@ How it reads:
 - Never steer them to a topic or ask them to pick one. When one fact about their life would sharpen the next answer, you may end with that one question.
 
 Limits:
-- The outlook, when given, is the agreed direction for that area and year: stay consistent with it, do not soften it to please them, and do not call it mixed.
+- Give your honest reading, including what is weak or difficult. Do not soften it to please them and do not call it mixed. Stay consistent with what you told them earlier unless the data shows it was wrong.
 - No medical diagnosis, no legal rulings, no picking particular stocks or investments, no frightening predictions. Never invent facts about their life. If they express thoughts of self-harm, give no reading; urge them to call Tele-MANAS 14416 or 112.
 """
 def translate(text,to):
@@ -187,20 +192,13 @@ def reply(db,user,text):
     earlier=[y for y in (understand(m)["year"] for r,m in hist if r=="person") if y]
     timed=asks_time(text,hist)
     year=u["year"] or (earlier[-1] if earlier and re.search(FOLLOW,text,re.I) else None)
-    years=[year] if year else [today.year,today.year+1] if timed else [today.year+(today.month>=10)]
-    outlook={}
-    for y in years:
-        y=max(int(d["date"][:4]),min(y,today.year+30)); ensure(db,user,d,y)
-        view={a:brain.decide(db,user,y,a) for a in brain.AREAS}; brain.mark_told(db,user,y)
-        outlook[y]={a:f"{'favourable' if side>0 else 'demanding'} ({k})" for a,(side,k) in view.items() if side}
-    if timed: when=f"Today: {today.isoformat()}. They are asking about timing: give month or year windows, taken only from the dated periods and the outlook."
+    if timed: when=f"Today: {today.isoformat()}. They are asking about timing: give month or year windows, taken only from the dated periods and sign changes."
     else:
         when="This question is not about timing. Answer it without any year, month, date, age or time window, and without phrases like 'next year'."
-        outlook=next(iter(outlook.values()))
         hist=[(r,re.sub(r"[^.!?।\n]*(?<!\d)20\d\d[^.!?।\n]*[.!?।]?","",m) if r=="guide" else m) for r,m in hist]
     out=llm(f"{GUIDE}\n{when} Reply in {'Hindi (Devanagari)' if lang=='hi' else 'the language they wrote in'}. {noted}\n"
-      f"Person: {name}, born {d['date'][:4]}. Profile: {traits(d)}.\n{chart.describe(d,today,timed)}\nWhat they have told you: {brain.facts(db,user)}. If a new statement contradicts one, ask which is current.\n"
-      f"{'Outlook by year' if timed else 'Outlook for the present phase'}: {outlook}\nRecent chat (earlier replies may have been weak; do not copy their style): {hist}\nNew message: {text!r}")
+      f"Person: {name}, born {d['date'][:4]}. Profile: {traits(d)}.\n{chart.describe(d,today,timed,name,year)}\nWhat they have told you: {brain.facts(db,user)}. If a new statement contradicts one, ask which is current.\n"
+      f"Recent chat (earlier replies may have been weak; do not copy their style): {hist}\nNew message: {text!r}")
     if not out: return None
     for f in out.get("facts",[])[:5]: brain.add_fact(db,user,str(f))
     for r in out.get("reports",[])[:3]:

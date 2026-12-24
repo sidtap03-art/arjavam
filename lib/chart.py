@@ -38,7 +38,23 @@ def moves(planet,today,months=36):
         if now!=last: out.append(f"{SIGNS[now]} from {month(d)}"); last=now
     return out
 
-def describe(person,today=None,dated=True):
+def small(n):
+    while n>9 and n not in (11,22,33): n=sum(map(int,str(n)))
+    return n
+def numbers(name,day,today):
+    """Both common numerology systems; name numbers need the name in English letters."""
+    out=[f"life path {small(sum(map(int,day.strftime('%Y%m%d'))))}",f"birth day number {small(day.day)}",
+         f"personal year now {small(sum(map(int,f'{day.day}{day.month}{today.year}')))}"]
+    letters=[c for c in name.lower() if "a"<=c<="z"]
+    if letters:
+        py=lambda cs: small(sum((ord(c)-97)%9+1 for c in cs))
+        chaldean=dict(zip("abcdefghijklmnopqrstuvwxyz",[1,2,3,4,5,8,3,5,1,1,2,3,4,5,7,8,1,2,3,4,6,6,6,5,1,7]))
+        vowels=[c for c in letters if c in "aeiou"]; rest=[c for c in letters if c not in "aeiou"]
+        out+=[f"expression (Pythagorean) {py(letters)}",f"soul urge {py(vowels) if vowels else '-'}",f"personality {py(rest) if rest else '-'}",
+              f"name number (Chaldean) {small(sum(chaldean[c] for c in letters))}"]
+    return "Numerology: "+", ".join(out)
+
+def describe(person,today=None,dated=True,name="",since=None):
     """dated=False leaves out every date, for questions that are not about timing."""
     today=today or dt.date.today()
     day=dt.date.fromisoformat(person["date"]); timed=bool(person.get("time"))
@@ -61,7 +77,8 @@ def describe(person,today=None,dated=True):
         lines.append(f"{name}: {SIGNS[s]} {lon%30:.0f} deg, house {house(s)}, {STARS[int(lon//(360/27))]}{state}{', retrograde' if retro else ''}{unsure}")
     if timed and dated:
         now=dt.datetime.combine(today,dt.time(12))
-        near=[p for p in periods(natal["Moon"][0],utc) if p[1]>now-dt.timedelta(days=730) and p[0]<now+dt.timedelta(days=1500)]
+        first=min(now-dt.timedelta(days=730),dt.datetime(since or today.year,1,1))   # reach back to a past year they ask about
+        near=[p for p in periods(natal["Moon"][0],utc) if p[1]>max(first,utc) and p[0]<now+dt.timedelta(days=1500)]
         lines.append("Dasha periods (main/sub), the recent past and the coming years:")
         lines+=[f"  {month(s)} to {month(e)}: {m}/{a}{'  <- now' if s<=now<e else ''}" for s,e,m,a in near]
     elif timed:
@@ -76,4 +93,7 @@ def describe(person,today=None,dated=True):
     ec=Solar.fromYmdHms(local.year,local.month,local.day,local.hour,local.minute,0).getLunar().getEightChar()
     pillars=[ec.getYear(),ec.getMonth(),ec.getDay()]+([ec.getTime()] if timed else [])
     lines.append(f"BaZi pillars (year, month, day{', hour' if timed else ''}): {' '.join(pillars)}")
+    lines.append("Western (tropical) positions: "+", ".join(
+        f"{n} {SIGNS[int(swe.calc_ut(jd(utc),b,swe.FLG_MOSEPH)[0][0]//30)]}" for n,b in BODIES.items() if n!="Rahu" and (timed or n!="Moon")))
+    lines.append(numbers(name,day,today))
     return "\n".join(lines)
