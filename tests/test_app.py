@@ -1,3 +1,4 @@
+import datetime as dt
 """python tests/test_app.py  (uses SQLite, or DATABASE_URL if set; Gemini is switched off)"""
 import os,sys,tempfile,pathlib,time
 root=pathlib.Path(__file__).resolve().parent.parent
@@ -33,7 +34,11 @@ u=save(name="Arjun",date="1995-02-14",gender="male",time="08:20",lat="18.52",lon
 talk.llm=lambda p,m=None: seen.append(p) or {"reply":"(Gemini reply)","facts":["Doing an MBA"],"reports":[]}
 assert chat("Tell me something interesting",u)=="(Gemini reply)"
 for x in ["sun sign Aquarius","moon sign","birth star","rising sign","Chinese day element","life path number 4"]: assert x in seen[-1],x
-assert "ask them to pick one" in seen[-1] and "Dasha periods (main/sub)" in seen[-1] and "<- now" in seen[-1] and "Ascendant" in seen[-1]
+assert "ask them to pick one" in seen[-1] and "Ascendant" in seen[-1] and "Running period" in seen[-1]
+assert "not about timing" in seen[-1] and "Today:" not in seen[-1] and str(dt.date.today().year+1) not in seen[-1]
+chat("When should I change my job?",u); assert "Dasha periods (main/sub)" in seen[-1] and "<- now" in seen[-1] and "Today:" in seen[-1]
+for q in ["How will 2028 be?","मेरी नौकरी कब लगेगी","meri shaadi kab hogi"]: assert talk.asks_time(q,[]),q
+for q in ["How should I manage my money?","I am a final year student, what next?","Tell me about myself"]: assert not talk.asks_time(q,[]),q
 untimed=talk.chart.describe({"date":"1995-02-14","time":""}); assert "unknown without a birth time" in untimed and "Moon sign" in untimed
 chat("And another?",u); assert "Doing an MBA" in seen[-1]
 assert "rising sign" not in talk.traits({"date":"1995-02-14","time":""})

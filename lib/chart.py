@@ -38,7 +38,8 @@ def moves(planet,today,months=36):
         if now!=last: out.append(f"{SIGNS[now]} from {month(d)}"); last=now
     return out
 
-def describe(person,today=None):
+def describe(person,today=None,dated=True):
+    """dated=False leaves out every date, for questions that are not about timing."""
     today=today or dt.date.today()
     day=dt.date.fromisoformat(person["date"]); timed=bool(person.get("time"))
     tz=float(person.get("tz") or 5.5)
@@ -58,16 +59,19 @@ def describe(person,today=None):
         elif s in OWN.get(name,()): state=", own sign"
         unsure="" if timed or name!="Moon" else " (approximate)"
         lines.append(f"{name}: {SIGNS[s]} {lon%30:.0f} deg, house {house(s)}, {STARS[int(lon//(360/27))]}{state}{', retrograde' if retro else ''}{unsure}")
-    if timed:
+    if timed and dated:
         now=dt.datetime.combine(today,dt.time(12))
         near=[p for p in periods(natal["Moon"][0],utc) if p[1]>now-dt.timedelta(days=730) and p[0]<now+dt.timedelta(days=1500)]
         lines.append("Dasha periods (main/sub), the recent past and the coming years:")
         lines+=[f"  {month(s)} to {month(e)}: {m}/{a}{'  <- now' if s<=now<e else ''}" for s,e,m,a in near]
-    else: lines.append("Dasha periods: unknown without a birth time, so give no month windows from them.")
+    elif timed:
+        now=dt.datetime.combine(today,dt.time(12))
+        lines+=[f"Running period (main/sub): {m}/{a}" for s,e,m,a in periods(natal["Moon"][0],utc) if s<=now<e]
+    else: lines.append("Dasha periods: unknown without a birth time.")
     sky=positions(jd(dt.datetime.combine(today,dt.time(12))))
-    lines.append("Slow planets now and their next sign changes:")
+    lines.append("Slow planets now:")
     for n in ("Saturn","Jupiter","Rahu"):
-        s=int(sky[n][0]//30); later=moves(n,today)
+        s=int(sky[n][0]//30); later=moves(n,today) if dated else []
         lines.append(f"  {n} in {SIGNS[s]} (house {house(s)}, {(s-moon_sign)%12+1} from Moon)"+(f"; then {', '.join(later)}" if later else ""))
     ec=Solar.fromYmdHms(local.year,local.month,local.day,local.hour,local.minute,0).getLunar().getEightChar()
     pillars=[ec.getYear(),ec.getMonth(),ec.getDay()]+([ec.getTime()] if timed else [])
