@@ -18,33 +18,57 @@ def ensure(db,user,d,year):
 MODELS=("gemini-4-hydrogen","gemini-flash-latest","gemini-flash-lite-latest","gemini-3.1-flash-lite")
 LIGHT=("gemini-flash-lite-latest","gemini-3.1-flash-lite","gemini-flash-latest")   # translation: keeps the strong model's quota for answers
 LAST={"model":"","error":""}
+REST={}   # model -> time until which it is skipped, so one busy model does not slow every message
+WAIT=20; TOTAL=40   # seconds for one attempt, and for all of them together
+def ask(model,prompt,key,wait):
+    """One call to one model. Low thinking keeps replies quick."""
+    url=f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    config={"responseMimeType":"application/json","maxOutputTokens":8000,"thinkingConfig":{"thinkingLevel":"LOW"}}
+    while True:
+        body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":config}).encode()
+        req=urllib.request.Request(url,body,{"Content-Type":"application/json","x-goog-api-key":key})
+        try: data=json.load(urllib.request.urlopen(req,timeout=wait)); break
+        except urllib.error.HTTPError as e:
+            try: why=str(json.load(e)["error"]["message"])
+            except Exception: why=str(e.reason)
+            if e.code==400 and "thinking" in why.lower() and config.pop("thinkingConfig",None): continue
+            raise RuntimeError(e.code,why.replace(key,"***"))
+    parts=data["candidates"][0]["content"]["parts"]
+    text="".join(p.get("text","") for p in parts if not p.get("thought")).strip()
+    out=json.loads(re.sub(r"^```(?:json)?|```$","",text).strip())
+    if not (isinstance(out,dict) and out.get("reply")): raise ValueError("empty reply")
+    return out
+def reason(e):
+    if isinstance(e,RuntimeError): return f"{e.args[0]} {e.args[1]}"[:160]
+    return "too slow" if "timed out" in str(e).lower() else type(e).__name__
 def llm(prompt,models=MODELS):
     key=os.environ.get("GEMINI_API_KEY","").strip()
     if not key: LAST.update(model="",error="GEMINI_API_KEY is not set"); return None
-    body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":24000}}).encode()
     started=time.time(); errors=[]
-    for model in dict.fromkeys(m for m in (os.environ.get("GEMINI_MODEL","").strip(),*models) if m):
-        if time.time()-started>100: break
-        url=f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    names=list(dict.fromkeys(m for m in (os.environ.get("GEMINI_MODEL","").strip(),*models) if m))
+    for model in [m for m in names if REST.get(m,0)<=started] or names:
+        left=TOTAL-(time.time()-started)
+        if left<5: break
         try:
-            req=urllib.request.Request(url,body,{"Content-Type":"application/json","x-goog-api-key":key})
-            parts=json.load(urllib.request.urlopen(req,timeout=60))["candidates"][0]["content"]["parts"]
-            text="".join(p.get("text","") for p in parts if not p.get("thought")).strip()
-            out=json.loads(re.sub(r"^```(?:json)?|```$","",text).strip())
-            if isinstance(out,dict) and out.get("reply"):
-                LAST.update(model=model,error=""); return out
-            errors.append(f"{model}: empty reply")
-        except urllib.error.HTTPError as e:
-            try: why=json.load(e)["error"]["message"]
-            except Exception: why=e.reason
-            errors.append(f"{model}: {e.code} {why}"[:200].replace(key,"***"))
-            if e.code in (401,403) or "API key" in str(why): break   # a bad key fails on every model
-        except Exception as e: errors.append(f"{model}: {type(e).__name__}")
-        print("Gemini failed:",errors[-1])
+            out=ask(model,prompt,key,min(WAIT,left)); LAST.update(model=model,error="")
+            print(f"Gemini: {model} answered in {time.time()-started:.1f}s"); return out
+        except Exception as e:
+            why=reason(e); errors.append(f"{model}: {why}"); print("Gemini failed:",errors[-1])
+            if isinstance(e,RuntimeError) and (e.args[0] in (401,403) or "API key" in e.args[1]): break   # a bad key fails on every model
+            REST[model]=time.time()+(3600 if isinstance(e,RuntimeError) and e.args[0]==404 else 600)
     LAST.update(model="",error=" | ".join(errors)[:500]); return None
 def check():
-    out=llm('Return JSON {"reply":"ok"}')
-    return {"ok":bool(out),"model":LAST["model"],"error":LAST["error"]}
+    """Tries every model and reports which answer and how fast."""
+    key=os.environ.get("GEMINI_API_KEY","").strip()
+    if not key: return {"ok":False,"model":"","error":"GEMINI_API_KEY is not set","lines":[]}
+    lines=[]; good=[]
+    for model in MODELS:
+        t=time.time()
+        try:
+            ask(model,'Return JSON {"reply":"ok"}',key,12); good.append(model); REST.pop(model,None)
+            lines.append(f"{model}: works, {time.time()-t:.1f}s")
+        except Exception as e: lines.append(f"{model}: {reason(e)}")
+    return {"ok":bool(good),"model":good[0] if good else "","error":"" if good else " | ".join(lines),"lines":lines}
 SIGNS="Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces".split()
 STARS=("Ashwini Bharani Krittika Rohini Mrigashira Ardra Punarvasu Pushya Ashlesha Magha Purva-Phalguni Uttara-Phalguni Hasta Chitra Swati "
        "Vishakha Anuradha Jyeshtha Mula Purva-Ashadha Uttara-Ashadha Shravana Dhanishta Shatabhisha Purva-Bhadrapada Uttara-Bhadrapada Revati").split()

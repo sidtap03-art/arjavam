@@ -280,7 +280,7 @@ $("check").onclick = async () => {
   $("check-result").textContent = t("checking");
   try {
     const r = await api({action:"code_check"});
-    $("check-result").textContent = r.ok ? `${t("chatOk")} (${r.model})` : `${t("chatBad")}: ${r.error}`;
+    $("check-result").textContent = [r.ok ? t("chatOk") : t("chatBad"), ...(r.lines.length ? r.lines : [r.error])].join("\n");
   } catch (e) { $("check-result").textContent = ""; fail(e, "code-error"); }
 };
 $("signout").onclick = async () => { try { await api({action:"logout"}); location.reload(); } catch (e) { fail(e); } };

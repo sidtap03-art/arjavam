@@ -86,5 +86,15 @@ w=save(name="W",date="1990-07-01",gender="male",time="10:00",lat=p["lat"],lon=p[
 assert talk.brain.person(index.db(),w)[1]["tz"]=="1.0"
 assert save(name="Z",date="1990-07-01",gender="male",lat="1",lon="1",zone="No/Such")[0]==400
 assert h({"action":"places","q":"pune"},None,"x",False)[0]==401
-talk.llm=real_llm; assert "not set" in admin(action="code_check")[1]["error"]
+talk.llm=real_llm
+# a slow or busy model is rested, and the next one answers
+os.environ["GEMINI_API_KEY"]="k"; calls=[]; real_ask=talk.ask
+def fake(model,prompt,key,wait):
+    calls.append((model,wait))
+    if model==talk.MODELS[0]: raise TimeoutError("timed out")
+    return {"reply":"ok"}
+talk.ask=fake
+assert talk.llm("x") and talk.llm("x") and [m for m,w in calls]==[talk.MODELS[0],talk.MODELS[1],talk.MODELS[1]] and calls[0][1]<=20
+assert len(talk.check()["lines"])==len(talk.MODELS)
+talk.ask=real_ask; talk.REST.clear(); os.environ["GEMINI_API_KEY"]=""; assert "not set" in admin(action="code_check")[1]["error"]
 print("ALL CHECKS PASSED")
