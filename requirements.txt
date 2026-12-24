@@ -1,0 +1,4 @@
+./wheels/pyswisseph-2.10.3.2-cp312-cp312-manylinux_2_28_x86_64.whl
+lunar_python==1.5.0
+iztro-py==0.5.1
+psycopg[binary]==3.2.*

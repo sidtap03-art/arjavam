@@ -1,0 +1,54 @@
+"""python tests/test_app.py  (uses SQLite, or DATABASE_URL if set; Gemini is switched off)"""
+import os,sys,tempfile,pathlib,time
+root=pathlib.Path(__file__).resolve().parent.parent
+os.environ.update(APP_PASSCODE="test-pass-123",APP_DB=os.path.join(tempfile.mkdtemp(),"t.db"),GEMINI_API_KEY="")
+sys.path[:0]=[str(root/"api"),str(root/"lib")]
+import index, talk
+h=index.handle
+s,_,c=h({"action":"login","code":"test-pass-123"},None,"1.1.1.1",False); assert s==200
+_,_,c2=h({"action":"login","code":"test-pass-123"},None,"1.1.1.1",False)
+assert h({"action":"people"},None,"x",False)[0]==401
+assert h({"action":"people"},"g=abc.def",  "x",False)[0]==401
+def save(**k): return h({"action":"save",**k},c,"x",False)
+s,b,_=save(name="Arjun",date="1995-02-14",gender="male",time="08:20",lat="18.52",lon="73.86"); u=b["user"]
+t0=time.time(); v=save(name="Meera",date="1998-07-21",gender="female")[1]["user"]
+assert save(name="Bad",date="2999-01-01",gender="male")[0]==400
+assert h({"action":"history","user":u},c2,"x",False)[0]==200   # same code, same data
+def chat(x,user=u): 
+    s,b,_=h({"action":"chat","user":user,"text":x},c,"x",False); assert s==200,(x,b); return b["reply"]
+for q in ["How does 2028 look?","2028 में मेरा करियर कैसा रहेगा?","अगले साल पैसा कैसा रहेगा?","2022 में मेरी नौकरी में प्रमोशन हुआ","I did not get promoted in 2021","How was 2023?","How is my health in 2028?","Should I move in March 2028?","hello","is this accurate?"]:
+    print(q,"->",chat(q),"\n")
+t1=time.time(); print("no birth time:",chat("How does 2028 look?",v)," (%.1fs)"%(time.time()-t1))
+assert "14416" in chat("I want to die") and "14416" in chat("how is 2029?")
+h({"action":"delete","user":u,"what":"chat"},c,"x",False); assert h({"action":"history","user":u},c,"x",False)[1]["messages"]==[]
+for x in (u,v): h({"action":"delete","user":x,"what":"person"},c,"x",False)
+assert h({"action":"people"},c,"x",False)[1]["people"]==[]
+for i in range(10): assert h({"action":"login","code":"no"},None,"9.9.9.9",False)[0]==401
+assert h({"action":"login","code":"test-pass-123"},None,"9.9.9.9",False)[0]==429
+index.db().execute("DELETE FROM attempt")
+# Gemini path, faked: used only when it adds something
+seen=[]; talk.llm=lambda p: seen.append(p) or {"reply":"(Gemini reply)","facts":["Doing an MBA"],"reports":[]}
+u=save(name="Arjun",date="1995-02-14",gender="male")[1]["user"]
+chat("How does 2028 look?"); assert not seen
+assert chat("I am doing an MBA, should I switch in 2028?")=="(Gemini reply)"
+chat("How does 2029 look?"); assert len(seen)==2   # remembered details change the answer, so Gemini is used
+h({"action":"delete","user":u,"what":"person"},c,"x",False)
+u=save(name="Y",date="1995-02-14",gender="male")[1]["user"]
+# Access codes: separate spaces, admin only management, switching off locks the user out
+def admin(**k): return h(k,c,"x",False)
+code=admin(action="code_new",label="Ravi")[1]["code"]; other=admin(action="code_new",label="Sita")[1]["code"]
+def login(x): s,_,ck=h({"action":"login","code":x},None,"2.2.2.2",False); assert s==200; return ck
+r=login(code); r2=login(code.upper().replace("-","")); s2=login(other)
+assert h({"action":"people"},r,"x",False)[1]["admin"] is False and h({"action":"codes"},r,"x",False)[0]==403 and h({"action":"code_new","label":"x"},r,"x",False)[0]==403
+ru=h({"action":"save","name":"Ravi","date":"1990-01-01","gender":"male"},r,"x",False)[1]["user"]
+h({"action":"chat","user":ru,"text":"How does 2028 look?"},r,"x",False)
+assert [p["id"] for p in h({"action":"people"},r2,"x",False)[1]["people"]]==[ru]   # same code, another device
+assert h({"action":"history","user":ru},s2,"x",False)[0]==404 and h({"action":"history","user":ru},c,"x",False)[0]==404
+row=[x for x in admin(action="codes")[1]["codes"] if x["label"]=="Ravi"][0]; assert row["questions"]==1 and row["people"]==1
+admin(action="code_set",id=row["id"],active=False)
+assert h({"action":"people"},r,"x",False)[0]==401 and h({"action":"login","code":code},None,"3.3.3.3",False)[0]==401
+admin(action="code_set",id=row["id"],active=True); assert h({"action":"people"},r,"x",False)[0]==200
+admin(action="code_delete",id=row["id"]); assert h({"action":"people"},r,"x",False)[0]==401
+assert not index.db().execute("SELECT 1 FROM person WHERE id=?",(ru,)).fetchone()
+assert "Max-Age=0" in h({"action":"logout"},s2,"x",False)[2]
+print("ALL CHECKS PASSED")

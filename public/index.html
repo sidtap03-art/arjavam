@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Ārjavam</title>
+<meta name="theme-color" content="#F8F9FC">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<section id="gate" class="gate" hidden>
+  <form id="login" class="gate-box">
+    <div class="brand">Ārjavam</div>
+    <h1 data-t="headline"></h1>
+    <p data-t="intro"></p>
+    <div class="entry"><input id="code" type="password" autocomplete="current-password" required><button class="primary" data-t="enter"></button></div>
+    <p class="error" id="gate-error" role="alert"></p>
+    <button type="button" class="link lang"></button>
+  </form>
+</section>
+
+<div id="app" class="app" hidden>
+  <aside id="side">
+    <div class="brand">Ārjavam</div>
+    <ul id="people"></ul>
+    <button id="new" class="ghost" data-t="add"></button>
+    <button id="access" class="ghost" data-t="codes" hidden></button>
+    <div class="side-foot"><button id="signout" class="link" data-t="signout"></button><button class="link lang"></button><span data-t="disclaimer"></span></div>
+  </aside>
+  <main>
+    <header>
+      <button id="menu" class="icon" aria-label="People"><svg viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h9"/></svg></button>
+      <h2 id="title"></h2>
+      <details id="tools"><summary aria-label="Options"><svg viewBox="0 0 20 20"><path d="M4 10h.01M10 10h.01M16 10h.01"/></svg></summary>
+        <div class="menu"><button id="edit" data-t="edit"></button><button id="clear" data-t="clear"></button><button id="remove" class="danger" data-t="remove"></button></div></details>
+    </header>
+
+    <div id="setup" class="setup" hidden>
+      <form id="details">
+        <div class="progress" aria-hidden="true"><i></i><i></i></div>
+        <fieldset id="step1">
+          <h3 data-t="step1"></h3>
+          <label><span data-t="name"></span><input id="name" maxlength="60" autocomplete="off"></label>
+          <label><span data-t="date"></span><input id="date" type="date" min="1900-01-01"></label>
+          <div class="segment" role="radiogroup"><label><input type="radio" name="gender" value="female" checked><span data-t="female"></span></label><label><input type="radio" name="gender" value="male"><span data-t="male"></span></label></div>
+          <button class="primary" data-t="next"></button>
+        </fieldset>
+        <fieldset id="step2" hidden>
+          <h3 data-t="step2"></h3>
+          <p class="hint" data-t="better"></p>
+          <label><span data-t="time"></span><input id="time" type="time"></label>
+          <label><span data-t="place"></span><select id="city"></select></label>
+          <div id="coords" hidden><label><span data-t="lat"></span><input id="lat" inputmode="decimal"></label><label><span data-t="lon"></span><input id="lon" inputmode="decimal"></label><label><span data-t="tz"></span><input id="tz" inputmode="decimal" value="5.5"></label></div>
+          <div class="actions"><button type="button" id="back" class="ghost" data-t="back"></button><button class="primary" data-t="save"></button></div>
+        </fieldset>
+      </form>
+    </div>
+
+    <div id="stage" class="talk">
+      <div id="log" role="log" aria-live="polite"></div>
+      <form id="composer"><textarea id="text" rows="1" maxlength="1000"></textarea><button id="send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></form>
+    </div>
+    <p class="error" id="error" role="alert"></p>
+  </main>
+</div>
+
+<dialog id="confirm"><form method="dialog"><p id="confirm-text"></p><div><button value="no" class="ghost" data-t="cancel"></button><button value="yes" class="primary" data-t="del"></button></div></form></dialog>
+<dialog id="codes"><h3 data-t="codes"></h3><p class="hint" data-t="codesHint"></p>
+  <form id="code-form"><input id="code-label" maxlength="60" autocomplete="off" required><button class="primary" data-t="create"></button></form>
+  <div id="code-new" hidden><p data-t="shareOnce"></p><output id="code-value"></output><button type="button" id="code-copy" class="ghost" data-t="copy"></button></div>
+  <ul id="code-list"></ul>
+  <p class="error" id="code-error" role="alert"></p>
+  <form method="dialog"><button class="ghost" data-t="close"></button></form></dialog>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+const $ = id => document.getElementById(id);
+const T = {
+  en: {headline:"Ask what is on your mind",intro:"Talk it through in English or Hindi.",next:"Continue",back:"Back",step1:"Who is this reading for?",step2:"When and where?",passcode:"Passcode",enter:"Enter",add:"Add a person",edit:"Edit details",clear:"Delete chat",remove:"Delete person",
+    detailsTitle:"Birth details",name:"Name",date:"Date of birth",gender:"Gender",female:"Female",male:"Male",better:"For a better response, share your birth time and place too. Both are optional.",
+    time:"Time of birth",place:"Place of birth",none:"Not sure",other:"Other place",lat:"Latitude",lon:"Longitude",tz:"UTC offset (hours)",save:"Start chatting",send:"Send",placeholder:"Ask anything",
+    hello:"Namaste, {name}.",empty:"What is on your mind?",ideas:["Should I change my job?","How will things be at home?","How is my money looking?"],menu:"People",options:"Options",codes:"Access codes",codesHint:"Give each user their own code. What they save stays under that code. You see how much they use it here, not what they write.",label:"User's name",create:"Create code",shareOnce:"Share this code now. It will not be shown again.",copy:"Copy",copied:"Copied",close:"Close",off:"Turn off",on:"Turn on",isoff:"Off",questions:"Questions",persons:"People",last:"Last sign-in",never:"Not used yet",askCode:"Delete this code and everything saved under it?",signout:"Sign out",thinking:"Thinking…",cancel:"Cancel",del:"Delete",askClear:"Delete this chat and the details remembered from it?",askRemove:"Delete this person and everything saved about them?",
+    disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That passcode is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी"},
+  hi: {headline:"जो मन में है, पूछिए",intro:"हिन्दी या अंग्रेज़ी में खुलकर बात कीजिए।",next:"आगे बढ़ें",back:"पीछे",step1:"यह किसके लिए है?",step2:"कब और कहाँ?",passcode:"पासकोड",enter:"आगे बढ़ें",add:"व्यक्ति जोड़ें",edit:"विवरण बदलें",clear:"चैट हटाएँ",remove:"व्यक्ति हटाएँ",
+    detailsTitle:"जन्म का विवरण",name:"नाम",date:"जन्म तिथि",gender:"लिंग",female:"महिला",male:"पुरुष",better:"बेहतर जवाब के लिए जन्म का समय और स्थान भी बताएँ। दोनों वैकल्पिक हैं।",
+    time:"जन्म का समय",place:"जन्म स्थान",none:"पता नहीं",other:"अन्य स्थान",lat:"अक्षांश",lon:"देशांतर",tz:"UTC से अंतर (घंटे)",save:"बातचीत शुरू करें",send:"भेजें",placeholder:"कुछ भी पूछें",
+    hello:"नमस्ते, {name}।",empty:"आपके मन में क्या है?",ideas:["क्या मुझे नौकरी बदलनी चाहिए?","घर में हालात कैसे रहेंगे?","पैसों का हाल कैसा रहेगा?"],menu:"लोग",options:"विकल्प",codes:"एक्सेस कोड",codesHint:"हर उपयोगकर्ता को अलग कोड दें। उनकी जानकारी उसी कोड में रहती है। यहाँ आप उपयोग की मात्रा देखते हैं, उनकी बातें नहीं।",label:"उपयोगकर्ता का नाम",create:"कोड बनाएँ",shareOnce:"यह कोड अभी भेज दें। यह दोबारा नहीं दिखेगा।",copy:"कॉपी करें",copied:"कॉपी हो गया",close:"बंद करें",off:"बंद करें",on:"चालू करें",isoff:"बंद",questions:"सवाल",persons:"लोग",last:"पिछला साइन-इन",never:"अभी इस्तेमाल नहीं हुआ",askCode:"यह कोड और इसमें सहेजी सारी जानकारी हटाएँ?",signout:"साइन आउट",thinking:"सोच रहे हैं…",cancel:"रद्द करें",del:"हटाएँ",askClear:"यह चैट और इससे याद रखी गई बातें हटाएँ?",askRemove:"इस व्यक्ति और उनकी सारी जानकारी को हटाएँ?",
+    disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"पासकोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English"}
+};
+const CITIES = [["Ahmedabad",23.02,72.57],["Bengaluru",12.97,77.59],["Bhopal",23.26,77.41],["Bhubaneswar",20.30,85.82],["Chandigarh",30.73,76.78],["Chennai",13.08,80.27],["Coimbatore",11.02,76.96],["Dehradun",30.32,78.03],["Delhi",28.61,77.21],["Guwahati",26.14,91.74],["Hyderabad",17.39,78.49],["Indore",22.72,75.86],["Jaipur",26.91,75.79],["Kanpur",26.45,80.33],["Kochi",9.93,76.27],["Kolkata",22.57,88.36],["Lucknow",26.85,80.95],["Mumbai",19.08,72.88],["Nagpur",21.15,79.09],["Patna",25.59,85.14],["Pune",18.52,73.86],["Raipur",21.25,81.63],["Ranchi",23.34,85.31],["Srinagar",34.08,74.80],["Surat",21.17,72.83],["Thiruvananthapuram",8.52,76.94],["Varanasi",25.32,82.97],["Visakhapatnam",17.69,83.22]];
+let lang = "en", current = "", people = [], busy = false;
+try { lang = localStorage.getItem("lang") === "hi" ? "hi" : "en"; } catch {}
+const t = k => T[lang][k];
+
+function words() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll(".lang").forEach(e => e.textContent = t("other_lang"));
+  $("text").placeholder = t("placeholder");
+  $("code").placeholder = t("passcode"); $("code").setAttribute("aria-label", t("passcode"));
+  const chosen = $("city").value;
+  $("city").replaceChildren(new Option(t("none"), ""), ...CITIES.map(c => new Option(c[0], c[0])), new Option(t("other"), "other"));
+  $("city").value = chosen;
+  if (document.querySelector(".empty")) welcome();
+  $("send").setAttribute("aria-label", t("send")); $("menu").setAttribute("aria-label", t("menu")); $("tools").querySelector("summary").setAttribute("aria-label", t("options"));
+  $("code-label").placeholder = t("label"); $("code-label").setAttribute("aria-label", t("label"));
+  heading();
+}
+function heading() {
+  const p = people.find(p => p.id === current);
+  $("title").textContent = p ? p.name : t("add");
+}
+async function api(body) {
+  let res, data;
+  try {
+    res = await fetch("/api/index", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    data = await res.json();
+  } catch { throw new Error("network"); }
+  if (data.error === "locked") { showGate(); throw new Error("locked"); }
+  if (!res.ok) throw new Error(data.error === "passcode" ? "wrong" : T.en[data.error] ? data.error : "server");
+  return data;
+}
+function fail(e, where = "error") { if (e.message !== "locked") $(where).textContent = t(e.message) || t("server"); }
+function showGate() { $("app").hidden = true; $("gate").hidden = false; $("code").focus(); }
+
+function fill(d, text) {   // the first short sentence of a longer reply leads it
+  const m = d.classList.contains("guide") && !text.includes("14416") && text.match(/^(.{8,90}?[.!।])\s+(.+)$/s);
+  if (!m) { d.textContent = text; return; }
+  const lead = document.createElement("strong"); lead.textContent = m[1];
+  d.replaceChildren(lead, m[2]);
+}
+function bubble(text, who) {
+  document.querySelector(".empty")?.remove();
+  const d = document.createElement("div");
+  d.className = "msg " + who; fill(d, text);
+  $("log").append(d); $("log").scrollTop = $("log").scrollHeight;
+  return d;
+}
+function welcome() {
+  const p = people.find(p => p.id === current), box = document.createElement("div"), hi = document.createElement("h1"), sub = document.createElement("p");
+  document.querySelector(".empty")?.remove();
+  box.className = "empty"; hi.textContent = t("hello").replace("{name}", p ? p.name : ""); sub.textContent = t("empty");
+  box.append(hi, sub, ...t("ideas").map(q => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = q;
+    b.onclick = () => { $("text").value = q; $("composer").requestSubmit(); };
+    return b;
+  }));
+  $("log").append(box);
+}
+function view(form) {   // form: setup steps instead of the year and chat
+  $("setup").hidden = !form; $("stage").hidden = form;
+  $("tools").hidden = !current; $("tools").open = false;
+  $("error").textContent = "";
+}
+function step(n) { $("step1").hidden = n !== 1; $("step2").hidden = n !== 2; $("details").dataset.step = n; }
+function list() {
+  $("people").replaceChildren(...people.map(p => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.textContent = p.name; b.setAttribute("aria-current", p.id === current);
+    b.onclick = () => open(p.id); li.append(b); return li;
+  }));
+  heading();
+}
+async function open(id) {
+  current = id; $("app").classList.remove("open"); list();
+  if (!id) { $("details").reset(); $("coords").hidden = true; step(1); view(true); return; }
+  view(false); $("log").replaceChildren(); 
+  try {
+    const {messages} = await api({action:"history", user:id});
+    if (current !== id) return;   // another person was picked while loading
+    messages.forEach(m => bubble(m[1], m[0]));
+    if (!messages.length) welcome();
+  } catch (e) { fail(e); }
+}
+async function start() {
+  try {
+    const mine = await api({action:"people"}); people = mine.people; $("access").hidden = !mine.admin;
+    $("gate").hidden = true; $("app").hidden = false;
+    await open(people.some(p => p.id === current) ? current : people[0]?.id || "");
+  } catch (e) { if (e.message !== "locked") { showGate(); fail(e, "gate-error"); } }
+}
+
+$("login").onsubmit = async ev => {
+  ev.preventDefault(); $("gate-error").textContent = "";
+  try { await api({action:"login", code:$("code").value}); $("code").value = ""; await start(); }
+  catch (e) { fail(e, "gate-error"); }
+};
+$("details").onsubmit = async ev => {
+  ev.preventDefault(); $("error").textContent = "";
+  if (!$("step1").hidden) {   // first step: check, then move on
+    if (!$("name").value.trim() || !$("date").value) { $("error").textContent = t("details"); return; }
+    step(2); return;
+  }
+  const city = $("city").value, found = CITIES.find(c => c[0] === city);
+  const body = {action:"save", name:$("name").value, date:$("date").value, gender:$("details").elements.gender.value, time:$("time").value,
+    lat: found ? found[1] : city === "other" ? $("lat").value : "", lon: found ? found[2] : city === "other" ? $("lon").value : "",
+    tz: city === "other" ? $("tz").value : "5.5"};
+  const button = ev.submitter; button.disabled = true;
+  try { current = (await api(body)).user; await start(); }
+  catch (e) { fail(e); }
+  button.disabled = false;
+};
+$("composer").onsubmit = async ev => {
+  ev.preventDefault();
+  const text = $("text").value.trim(), id = current;
+  if (!text || !id || busy) return;
+  busy = true; $("send").disabled = true; $("error").textContent = "";
+  const mine = bubble(text, "person"), wait = bubble(t("thinking"), "guide wait");
+  $("text").value = ""; grow();
+  try {
+    const {reply} = await api({action:"chat", user:id, text});
+    wait.classList.remove("wait"); fill(wait, reply); $("log").scrollTop = $("log").scrollHeight;
+  } catch (e) { wait.remove(); mine.remove(); $("text").value = text; grow(); fail(e); }
+  busy = false; $("send").disabled = false;
+};
+function grow() { const x = $("text"); x.style.height = "auto"; x.style.height = x.scrollHeight + 2 + "px"; }
+$("text").oninput = grow;
+$("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } };
+$("city").onchange = () => $("coords").hidden = $("city").value !== "other";
+$("new").onclick = () => open("");
+$("edit").onclick = () => {   // the same name and birth date update this person
+  $("details").reset(); $("name").value = people.find(p => p.id === current).name; $("coords").hidden = true; step(1); view(true);
+};
+$("back").onclick = () => step(1);
+document.addEventListener("click", e => { if (!e.target.closest("#tools summary")) $("tools").open = false; });
+$("menu").onclick = () => $("app").classList.toggle("open");
+document.querySelector("main").addEventListener("click", e => { if (!e.target.closest("#menu")) $("app").classList.remove("open"); });
+function ask(question) {
+  return new Promise(done => {
+    $("confirm-text").textContent = question; $("confirm").returnValue = "no";
+    $("confirm").onclose = () => done($("confirm").returnValue === "yes"); $("confirm").showModal();
+  });
+}
+async function erase(what) {
+  const id = current;
+  if (!await ask(t(what === "chat" ? "askClear" : "askRemove"))) return;
+  try { await api({action:"delete", user:id, what}); if (what === "person") current = ""; await start(); }
+  catch (e) { fail(e); }
+}
+$("clear").onclick = () => erase("chat");
+$("remove").onclick = () => erase("person");
+document.querySelectorAll(".lang").forEach(b => b.onclick = () => {
+  lang = lang === "en" ? "hi" : "en"; try { localStorage.setItem("lang", lang); } catch {} words();
+});
+function listCodes(codes) {
+  $("code-list").replaceChildren(...codes.map(c => {
+    const li = document.createElement("li"), name = document.createElement("b"), info = document.createElement("span");
+    name.textContent = c.label + (c.active ? "" : ` (${t("isoff")})`);
+    info.textContent = c.used ? `${t("questions")}: ${c.questions}, ${t("persons")}: ${c.people}. ${t("last")}: ${c.used}` : t("never");
+    const button = (label, run, cls = "link") => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = t(label); b.onclick = run; return b; };
+    li.append(name, info,
+      button(c.active ? "off" : "on", () => codeCall({action:"code_set", id:c.id, active:!c.active})),
+      button("del", async () => { if (await ask(t("askCode"))) codeCall({action:"code_delete", id:c.id}); }, "link danger"));
+    return li;
+  }));
+}
+async function codeCall(body) {
+  $("code-error").textContent = "";
+  try { const d = await api(body); listCodes(d.codes); return d; }
+  catch (e) { fail(e, "code-error"); }
+}
+$("access").onclick = () => { $("app").classList.remove("open"); $("code-new").hidden = true; $("code-list").replaceChildren(); $("codes").showModal(); codeCall({action:"codes"}); };
+$("code-form").onsubmit = async ev => {
+  ev.preventDefault();
+  const d = await codeCall({action:"code_new", label:$("code-label").value});
+  if (d) { $("code-value").textContent = d.code; $("code-new").hidden = false; $("code-label").value = ""; $("code-copy").textContent = t("copy"); }
+};
+$("code-copy").onclick = async () => { try { await navigator.clipboard.writeText($("code-value").textContent); $("code-copy").textContent = t("copied"); } catch {} };
+$("signout").onclick = async () => { try { await api({action:"logout"}); location.reload(); } catch (e) { fail(e); } };
+words(); start();
