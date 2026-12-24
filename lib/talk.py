@@ -1,6 +1,7 @@
-"""Turns a message into a reply. Built-in replies only where they fully answer; everything else goes to Gemini."""
+"""Turns a message into a reply. Gemini writes it; only the safety and reliability answers are fixed text."""
 import os, re, json, time, datetime as dt, urllib.request, urllib.error
 import swisseph as swe
+from lunar_python import Solar
 import brain, core
 
 def verdicts(d,years):
@@ -19,14 +20,14 @@ LAST={"model":"","error":""}
 def llm(prompt):
     key=os.environ.get("GEMINI_API_KEY","").strip()
     if not key: LAST.update(model="",error="GEMINI_API_KEY is not set"); return None
-    body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":4000}}).encode()
+    body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":8000}}).encode()
     started=time.time(); errors=[]
     for model in dict.fromkeys([os.environ.get("GEMINI_MODEL","").strip() or MODELS[0],*MODELS]):
-        if time.time()-started>40: break
+        if time.time()-started>45: break
         url=f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         try:
             req=urllib.request.Request(url,body,{"Content-Type":"application/json","x-goog-api-key":key})
-            parts=json.load(urllib.request.urlopen(req,timeout=20))["candidates"][0]["content"]["parts"]
+            parts=json.load(urllib.request.urlopen(req,timeout=25))["candidates"][0]["content"]["parts"]
             text="".join(p.get("text","") for p in parts if not p.get("thought")).strip()
             out=json.loads(re.sub(r"^```(?:json)?|```$","",text).strip())
             if isinstance(out,dict) and out.get("reply"):
@@ -43,13 +44,34 @@ def llm(prompt):
 def check():
     out=llm('Return JSON {"reply":"ok"}')
     return {"ok":bool(out),"model":LAST["model"],"error":LAST["error"]}
-def traits(date):
-    """Sun sign and life path number, so a question about the person has something to stand on."""
-    y,m,d=map(int,date.split("-"))
-    lon=swe.calc_ut(swe.julday(y,m,d,6.5),swe.SUN,swe.FLG_MOSEPH)[0][0]
-    n=sum(map(int,f"{y}{m}{d}"))
+SIGNS="Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces".split()
+STARS=("Ashwini Bharani Krittika Rohini Mrigashira Ardra Punarvasu Pushya Ashlesha Magha Purva-Phalguni Uttara-Phalguni Hasta Chitra Swati "
+       "Vishakha Anuradha Jyeshtha Mula Purva-Ashadha Uttara-Ashadha Shravana Dhanishta Shatabhisha Purva-Bhadrapada Uttara-Bhadrapada Revati").split()
+def digit(n):
     while n>9 and n not in (11,22): n=sum(map(int,str(n)))
-    return f"Sun sign {'Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces'.split()[int(lon//30)]}, life path {n}"
+    return n
+def traits(d):
+    """What the birth details traditionally point to; only what they really settle."""
+    y,m,day=map(int,d["date"].split("-"))
+    tz=float(d.get("tz") or 5.5)
+    at=lambda hour: swe.julday(y,m,day,hour-tz)
+    hours=[int(d["time"][:2])+int(d["time"][3:])/60] if d.get("time") else [0,23.99]
+    body=lambda j,b,f=0: swe.calc_ut(j,b,swe.FLG_MOSEPH|f)[0][0]
+    out=[f"Western sun sign {SIGNS[int(body(at(hours[0]),swe.SUN)//30)]}"]
+    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    moons=[body(at(h),swe.MOON,swe.FLG_SIDEREAL) for h in hours]
+    if len({int(x//30) for x in moons})==1: out.append(f"Vedic moon sign {SIGNS[int(moons[0]//30)]}")
+    if len({int(x//(360/27)) for x in moons})==1: out.append(f"birth star {STARS[int(moons[0]//(360/27))]}")
+    if d.get("time") and d.get("lat"):
+        asc=swe.houses_ex(at(hours[0]),float(d["lat"]),float(d["lon"]),b"W",swe.FLG_SIDEREAL)[1][0]
+        out.append(f"Vedic rising sign {SIGNS[int(asc//30)]}")
+    lunar=Solar.fromYmd(y,m,day).getLunar()
+    stem=lunar.getDayGan()
+    element=dict(zip("甲乙丙丁戊己庚辛壬癸",["wood","wood","fire","fire","earth","earth","metal","metal","water","water"])).get(stem,"")
+    animals=dict(zip("鼠牛虎兔龙蛇马羊猴鸡狗猪","Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooster Dog Pig".split()))
+    out+=[f"Chinese year animal {animals.get(lunar.getYearShengXiaoByLiChun(),'')}",f"Chinese day element {element}",
+          f"life path number {digit(sum(map(int,f'{y}{m}{day}')))}",f"birthday number {digit(day)}"]
+    return ", ".join(out)
 
 AREA={"career":r"\b(job|career|work|exams?|stud(y|ies)|business|promot\w*|naukri)\b|नौकरी|करियर|कैरियर|काम|पढ़ाई|परीक्षा|व्यापार|प्रमोशन",
       "relationship":r"\b(relationships?|marriage|married|love|partner|breakup|shaadi|rishta|pyaar)\b|शादी|रिश्त|प्यार|विवाह|ब्रेकअप",
@@ -80,78 +102,56 @@ def understand(text):
     simple=short and len(years)<=1 and bool(years or areas) and asking and not (good or bad or negated or other or re.search(FINE,t))
     return {"year":years[0] if years else None,"areas":areas,"report":report,"simple":simple,"other":other,"asking":asking}
 
-# Built-in replies: whole sentences, so they read naturally in both languages.
-S={"en":{
- "career":{2:"Work is well supported, and it is a good time to take on more or go for a bigger role.",1:"Work leans in your favour; steady effort should move things forward.",-1:"Work may feel slower or heavier, so plan carefully before any big move.",0:"Work looks steady, without big swings."},
- "relationship":{2:"Relationships are warm and supported, a good period for commitment and closeness.",1:"Relationships lean positive if you give them time.",-1:"Relationships need patience and clear, honest conversations.",0:"Relationships stay on an even keel."},
- "money":{2:"Money looks strong, with room to build up your savings.",1:"Money leans positive; gains are likely to come gradually.",-1:"Money calls for restraint, so keep a cushion and avoid rushed spending.",0:"Money looks stable."}},
-"hi":{
- "career":{2:"करियर को अच्छा साथ मिल रहा है; ज़्यादा ज़िम्मेदारी या बड़े पद की कोशिश के लिए अच्छा समय है।",1:"करियर आपके पक्ष में झुकता दिख रहा है; लगातार मेहनत से बात आगे बढ़ेगी।",-1:"करियर की रफ़्तार धीमी या भारी लग सकती है, इसलिए बड़ा कदम सोच-समझकर उठाएँ।",0:"करियर में बड़े उतार-चढ़ाव नहीं दिखते।"},
- "relationship":{2:"रिश्तों में अपनापन और साथ बना रहेगा; प्रतिबद्धता के लिए अच्छा समय है।",1:"समय देंगे तो रिश्ते अच्छे रहने के आसार हैं।",-1:"रिश्तों में धैर्य और खुलकर बातचीत की ज़रूरत होगी।",0:"रिश्ते संतुलित रहेंगे।"},
- "money":{2:"आर्थिक स्थिति मज़बूत दिखती है और बचत बढ़ाने का मौका है।",1:"पैसों के मामले में धीरे-धीरे लाभ होने के आसार हैं।",-1:"खर्च में संयम रखें, कुछ बचत अलग रखें और जल्दबाज़ी से बचें।",0:"पैसों की स्थिति स्थिर दिखती है।"}}}
-def template(view,year,areas,lang):
-    key=lambda s,k: 0 if not s else -1 if s<0 else 2 if k=="clear" else 1
-    body=" ".join(S[lang][a][key(*view[a])] for a in brain.AREAS if not areas or a in areas)
-    now=dt.date.today().year
-    if year<now:   # a past year is read back as a question, not stated as fact
-        return (f"This is how {year} reads: {body} Is that how it went?" if lang=="en" else f"{year} का संकेत यह है: {body} क्या ऐसा ही हुआ था?")
-    return f"{year}: {body}"
-TEXT={"thanks":{"en":"Thank you, I've noted that and will keep it in mind.","hi":"धन्यवाद, मैंने इसे नोट कर लिया है और आगे ध्यान रखूँगा।"},
- "conflict":{"en":"You've told me two different things about that year. Which one is right?","hi":"आपने उस साल के बारे में दो अलग बातें बताई हैं। सही कौन सी है?"},
- "how":{"en":"This blends several traditional astrology, numerology and tarot methods. It is not a proven way to predict events, so please don't base big decisions on it alone.","hi":"यह ज्योतिष, अंक ज्योतिष और टैरो की कई पारंपरिक पद्धतियों को मिलाकर बताता है। यह भविष्य बताने का प्रमाणित तरीका नहीं है, इसलिए केवल इसके आधार पर बड़े फ़ैसले न लें।"},
- "risk":{"en":"I'm really sorry you're feeling this way. You matter, and no chart or year decides that. Please call Tele-MANAS on 14416 (free, India) or emergency services on 112 now, or ask someone you trust to stay with you. Are you safe right now?","hi":"मुझे बहुत दुख है कि आप ऐसा महसूस कर रहे हैं। आपका जीवन मायने रखता है, और कोई कुंडली या साल इसे तय नहीं करता। कृपया अभी Tele-MANAS 14416 (निःशुल्क) या 112 पर कॉल करें, या किसी भरोसेमंद व्यक्ति को अपने पास बुलाएँ। क्या आप अभी सुरक्षित हैं?"},
- "scope":{"en":"I can only give an outlook for work, relationships and money.","hi":"मैं केवल करियर, रिश्ते और पैसे का अनुमान बता सकता हूँ।"},
- "open":{"en":"I can't chat freely just now. Please try again in a minute. Meanwhile I can still tell you about your work, relationships or money.","hi":"मैं अभी खुलकर बात नहीं कर पा रहा हूँ। एक मिनट बाद फिर कोशिश करें। तब तक मैं करियर, रिश्ते या पैसे का हाल बता सकता हूँ।"}}
+TEXT={"how":{"en":"This blends several traditional astrology, numerology and tarot methods. It is not a proven way to predict events, so please don't base big decisions on it alone.","hi":"यह ज्योतिष, अंक ज्योतिष और टैरो की कई पारंपरिक पद्धतियों को मिलाकर बताता है। यह भविष्य बताने का प्रमाणित तरीका नहीं है, इसलिए केवल इसके आधार पर बड़े फ़ैसले न लें।"},
+ "risk":{"en":"I'm really sorry you're feeling this way. You matter, and no chart or year decides that. Please call Tele-MANAS on 14416 (free, India) or emergency services on 112 now, or ask someone you trust to stay with you. Are you safe right now?","hi":"मुझे बहुत दुख है कि आप ऐसा महसूस कर रहे हैं। आपका जीवन मायने रखता है, और कोई कुंडली या साल इसे तय नहीं करता। कृपया अभी Tele-MANAS 14416 (निःशुल्क) या 112 पर कॉल करें, या किसी भरोसेमंद व्यक्ति को अपने पास बुलाएँ। क्या आप अभी सुरक्षित हैं?"}}
 
 def record(db,user,d,r):
     y=int(r["year"])
     if not int(d["date"][:4])<=y<dt.date.today().year: return "ignored"
     ensure(db,user,d,y); return brain.add_report(db,user,y,r["area"],int(r["outcome"]),int(d["date"][:4]))
+GUIDE="""You are Ārjavam, a perceptive, warm and candid companion. The person can talk to you about anything at all.
+Return JSON {"reply":string,"facts":[string],"reports":[{"year":int,"area":"career|relationship|money","outcome":1|-1}]}.
+facts = lasting details about their life stated in the new message. reports = things they say really happened to them in a past year.
+
+How to reply:
+- Answer exactly what they asked, fully and directly. Never steer them to a topic, never list what you can or cannot cover, never ask them to pick an area or a year.
+- Be specific and vivid, never generic. Weave several points of their profile into one portrait: a real strength, a tension inside them, a blind spot, how it may show up in daily life. Avoid lines that would fit anyone ("you are practical and caring"). Do not list signs or numbers one by one.
+- "Tell me something interesting" or "something about me": give one surprising, concrete observation about them and develop it.
+- Length: a simple factual or yes/no question gets 2 to 4 sentences. A question about themselves, a choice or a worry gets 150 to 230 words in short paragraphs.
+- You may end with one natural question about their real life when the answer would sharpen what you tell them next, such as whether something you described rings true. Not every time, and never a menu of options.
+- Speak of tendencies and possibilities, not certainties. Do not name the systems or signs unless they ask. Plain text only: no markdown, lists, headings or tables. Start with a short sentence that answers them.
+
+Timing and the future:
+- The outlook below is only for questions about the future, timing or a decision. Otherwise ignore it and do not mention any year.
+- Mention a particular year only if they ask about a year or about when. Otherwise say "the coming months" or "the period ahead" in plain words.
+- When you use it, do not change or soften its direction to please them, and never call it mixed. It exists only for work, relationships and money and only by whole year: do not invent dates or months.
+
+No medical, legal or investment advice, and no frightening predictions. Never invent facts about their life. If they express thoughts of self-harm, give no outlook; urge them to call Tele-MANAS 14416 or 112.
+"""
 def reply(db,user,text):
-    lang="hi" if is_hindi(text) else "en"; name,d=brain.person(db,user); hist=brain.history(db,user,6)
-    brain.say(db,user,"person",text)
-    def done(x): brain.say(db,user,"guide",x); return x
-    if re.search(RISK,text,re.I) or any("14416" in m for r,m in hist if r=="guide"): return done(TEXT["risk"][lang])
+    """The reply, or None when Gemini cannot be reached (nothing is saved, so they can simply try again)."""
+    lang="hi" if is_hindi(text) else "en"; name,d=brain.person(db,user); hist=brain.history(db,user,12)
+    def done(x): brain.say(db,user,"person",text); brain.say(db,user,"guide",x); return x
+    if re.search(RISK,text,re.I) or any("14416" in m for r,m in hist[-6:] if r=="guide"): return done(TEXT["risk"][lang])
     if re.search(HOW,text,re.I): return done(TEXT["how"][lang])
-    u=understand(text)
+    u=understand(text); noted=""
     if u["report"]:
         res=record(db,user,d,u["report"])
-        if res!="ignored": return done(TEXT["conflict" if res.startswith("conflict") else "thanks"][lang])
+        if res.startswith("conflict"): noted="This contradicts something they said earlier about that year: ask which is right."
+    today=dt.date.today()
     earlier=[y for y in (understand(m)["year"] for r,m in hist if r=="person") if y]
-    year=u["year"] or (earlier[-1] if earlier else dt.date.today().year+1)
-    year=max(int(d["date"][:4]),min(year,dt.date.today().year+30))
-    ensure(db,user,d,year)
-    view={a:brain.decide(db,user,year,a) for a in brain.AREAS}; brain.mark_told(db,user,year)
-    known=brain.facts(db,user)
-    # Built-in reply only when nothing about this person would change the wording.
-    if u["simple"] and not known: return done(template(view,year,u["areas"],lang))
-    outlook={a:"steady" if not s else f"{'favourable' if s>0 else 'demanding'} ({k})" for a,(s,k) in view.items()}
-    # With no year named, "should I ...?" needs the year after as well.
-    if not u["year"] and not earlier:
-        ensure(db,user,d,year+1)
-        later={a:brain.decide(db,user,year+1,a) for a in brain.AREAS}; brain.mark_told(db,user,year+1)
-        outlook={year:outlook,year+1:{a:"steady" if not s else f"{'favourable' if s>0 else 'demanding'} ({k})" for a,(s,k) in later.items()}}
-    else: outlook={year:outlook}
-    out=llm("You are a warm, plain-spoken guide the person can talk to about anything. Return JSON {\"reply\":string,\"facts\":[string],\"reports\":[{\"year\":int,\"area\":\"career|relationship|money\",\"outcome\":1|-1}]}.\n"
-      "facts = lasting details stated in the new message about their life. reports = things they say really happened to them in a past year.\n"
-      f"reply: answer the actual question, under 90 words, in {'Hindi (Devanagari)' if lang=='hi' else 'the language they wrote in'}. "
-      f"Outlook by year (fixed; never change or soften it to please them): {outlook}. Use it only when it bears on the question. Never say 'mixed', never mention methods or votes. "
-      "Talk naturally about any topic. But you only have outlooks for whole years and for work, relationships and money: never predict months, health or anything else, and say so plainly if asked for that. "
-      "Plain sentences only: no tables, lists, headings or markdown. If the reply has two or more sentences, make the first a short direct answer. "
-      "No medical, legal, investment or fearful claims. No offers of follow-ups. At most one short question, only if the answer depends on it. "
-      "If they express thoughts of self-harm, give no outlook; urge them to call Tele-MANAS 14416 or 112.\n"
-      "If they ask about themselves or their nature, answer warmly with what these traditionally suggest, plus their saved details; speak of tendencies, not facts, and do not name the system. "
-      f"Person: {name}. Born {d['date'][:4]}. {traits(d['date'])}. Saved details: {known}. If a new statement contradicts one, ask which is current.\n"
-      f"Recent chat: {hist}\nNew message: {text!r}")
-    if out:
-        for f in out.get("facts",[])[:5]: brain.add_fact(db,user,str(f))
-        for r in out.get("reports",[])[:3]:
-            if r.get("area") in brain.AREAS and r.get("outcome") in (1,-1): record(db,user,d,r)
-        return done(str(out["reply"]))
-    for f in re.findall(r"\b(?:I am|I'm|I work|I study)\b[^.?!]*",text,re.I): brain.add_fact(db,user,f.strip())
-    if u["other"]: return done(TEXT["scope"][lang])
-    if u["asking"] and (u["year"] or u["areas"]):
-        whole={"en":"I read whole years, not months. ","hi":"मैं महीनों का नहीं, पूरे साल का हाल बता सकता हूँ। "}[lang] if re.search(MONTH,text,re.I) else ""
-        return done(whole+template(view,year,u["areas"],lang))
-    if re.fullmatch(r"\W*(hi|hello|hey|namaste|नमस्ते|हैलो)\W*",text,re.I): return done({"en":"Namaste. What is on your mind?","hi":"नमस्ते। आपके मन में क्या है?"}[lang])
-    return done(TEXT["open"][lang])
+    year=u["year"] or (earlier[-1] if earlier else None)
+    years=[year] if year else [today.year,today.year+1]
+    outlook={}
+    for y in years:
+        y=max(int(d["date"][:4]),min(y,today.year+30)); ensure(db,user,d,y)
+        view={a:brain.decide(db,user,y,a) for a in brain.AREAS}; brain.mark_told(db,user,y)
+        outlook[y]={a:"steady" if not side else f"{'favourable' if side>0 else 'demanding'} ({k})" for a,(side,k) in view.items()}
+    out=llm(f"{GUIDE}\nToday: {today.isoformat()}. Reply in {'Hindi (Devanagari)' if lang=='hi' else 'the language they wrote in'}. {noted}\n"
+      f"Person: {name}, born {d['date'][:4]}. Profile: {traits(d)}.\nWhat they have told you: {brain.facts(db,user)}. If a new statement contradicts one, ask which is current.\n"
+      f"Outlook by year: {outlook}\nRecent chat: {hist}\nNew message: {text!r}")
+    if not out: return None
+    for f in out.get("facts",[])[:5]: brain.add_fact(db,user,str(f))
+    for r in out.get("reports",[])[:3]:
+        if r.get("area") in brain.AREAS and r.get("outcome") in (1,-1): record(db,user,d,r)
+    return done(str(out["reply"]))

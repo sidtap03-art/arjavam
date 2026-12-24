@@ -4,12 +4,12 @@ const T = {
     detailsTitle:"Birth details",name:"Name",date:"Date of birth",gender:"Gender",female:"Female",male:"Male",better:"For a better response, share your birth time and place too. Both are optional.",
     time:"Time of birth",place:"Place of birth",typePlace:"Type a city or town",nearest:"Not listed? Choose the nearest town. Place names: GeoNames.",noPlace:"Nothing found. Try the nearest town.",pick:"Choose your place from the list, or leave it empty.",check:"Test chat connection",checking:"Testing…",chatOk:"Gemini is working",chatBad:"Gemini is not working",save:"Start chatting",send:"Send",placeholder:"Ask anything",
     hello:"Namaste, {name}.",empty:"What is on your mind?",ideas:["Should I change my job?","How will things be at home?","How is my money looking?"],menu:"People",options:"Options",codes:"Access codes",codesHint:"Give each user their own code. What they save stays under that code. You see how much they use it here, not what they write.",label:"User's name",create:"Create code",shareOnce:"Send this link to the person. It signs them in by itself, so send it only to them. It will not be shown again.",copyLink:"Copy invite link",orCode:"Or they can type this code:",me:"Your details",other:"Add family member or friend",copied:"Copied",close:"Close",off:"Turn off",on:"Turn on",isoff:"Off",questions:"Questions",persons:"People",last:"Last sign-in",never:"Not used yet",askCode:"Delete this code and everything saved under it?",signout:"Sign out",thinking:"Thinking…",cancel:"Cancel",del:"Delete",askClear:"Delete this chat and the details remembered from it?",askRemove:"Delete this person and everything saved about them?",
-    disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That code is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी"},
+    disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That code is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",chat:"Can't connect right now",kept:"Your message was not sent.",retry:"Try again",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी"},
   hi: {headline:"जो मन में है, पूछिए",intro:"हिन्दी या अंग्रेज़ी में खुलकर बात कीजिए।",next:"आगे बढ़ें",back:"पीछे",step1:"यह किसके लिए है?",step2:"कब और कहाँ?",passcode:"एक्सेस कोड",enter:"आगे बढ़ें",add:"परिवार या मित्र जोड़ें",edit:"विवरण बदलें",clear:"चैट हटाएँ",remove:"व्यक्ति हटाएँ",
     detailsTitle:"जन्म का विवरण",name:"नाम",date:"जन्म तिथि",gender:"लिंग",female:"महिला",male:"पुरुष",better:"बेहतर जवाब के लिए जन्म का समय और स्थान भी बताएँ। दोनों वैकल्पिक हैं।",
     time:"जन्म का समय",place:"जन्म स्थान",typePlace:"शहर या कस्बे का नाम लिखें",nearest:"नाम नहीं मिला? नज़दीकी कस्बा चुनें। स्थान: GeoNames।",noPlace:"कुछ नहीं मिला। नज़दीकी कस्बा आज़माएँ।",pick:"सूची से अपना स्थान चुनें, या खाली छोड़ें।",check:"चैट कनेक्शन जाँचें",checking:"जाँच रहे हैं…",chatOk:"Gemini काम कर रहा है",chatBad:"Gemini काम नहीं कर रहा",save:"बातचीत शुरू करें",send:"भेजें",placeholder:"कुछ भी पूछें",
     hello:"नमस्ते, {name}।",empty:"आपके मन में क्या है?",ideas:["क्या मुझे नौकरी बदलनी चाहिए?","घर में हालात कैसे रहेंगे?","पैसों का हाल कैसा रहेगा?"],menu:"लोग",options:"विकल्प",codes:"एक्सेस कोड",codesHint:"हर उपयोगकर्ता को अलग कोड दें। उनकी जानकारी उसी कोड में रहती है। यहाँ आप उपयोग की मात्रा देखते हैं, उनकी बातें नहीं।",label:"उपयोगकर्ता का नाम",create:"कोड बनाएँ",shareOnce:"यह लिंक उस व्यक्ति को भेजें। इससे वे सीधे अंदर आ जाएँगे, इसलिए केवल उन्हीं को भेजें। यह दोबारा नहीं दिखेगा।",copyLink:"निमंत्रण लिंक कॉपी करें",orCode:"या वे यह कोड लिख सकते हैं:",me:"आपका विवरण",other:"परिवार या मित्र जोड़ें",copied:"कॉपी हो गया",close:"बंद करें",off:"बंद करें",on:"चालू करें",isoff:"बंद",questions:"सवाल",persons:"लोग",last:"पिछला साइन-इन",never:"अभी इस्तेमाल नहीं हुआ",askCode:"यह कोड और इसमें सहेजी सारी जानकारी हटाएँ?",signout:"साइन आउट",thinking:"सोच रहे हैं…",cancel:"रद्द करें",del:"हटाएँ",askClear:"यह चैट और इससे याद रखी गई बातें हटाएँ?",askRemove:"इस व्यक्ति और उनकी सारी जानकारी को हटाएँ?",
-    disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"कोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English"}
+    disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"कोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",chat:"अभी कनेक्ट नहीं हो पा रहा",kept:"आपका संदेश नहीं गया।",retry:"फिर कोशिश करें",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English"}
 };
 let lang = "en", current = "", people = [], busy = false;
 try { lang = localStorage.getItem("lang") === "hi" ? "hi" : "en"; } catch {}
@@ -69,6 +69,16 @@ function welcome() {
   }));
   $("log").append(box);
 }
+const OFFLINE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 36h21a8 8 0 0 0 3-15.400M33 16.500A12 12 0 0 0 14 18a9 9 0 0 0-5 15M8 8l32 32"/></svg>';
+function offline(mine, text) {   // the connection failed: say so, and offer to send the same message again
+  mine.classList.add("unsent");
+  const box = document.createElement("div"), title = document.createElement("strong"), note = document.createElement("span"), again = document.createElement("button");
+  box.className = "offline"; box.setAttribute("role", "alert"); box.innerHTML = OFFLINE;
+  title.textContent = t("chat"); note.textContent = t("kept");
+  again.type = "button"; again.className = "ghost"; again.textContent = t("retry");
+  again.onclick = () => { $("text").value = text; $("composer").requestSubmit(); };
+  box.append(title, note, again); $("log").append(box); $("log").scrollTop = $("log").scrollHeight;
+}
 function view(form) {   // form: setup steps instead of the year and chat
   $("setup").hidden = !form; $("stage").hidden = form;
   $("tools").hidden = !current; $("tools").open = false;
@@ -125,13 +135,19 @@ $("composer").onsubmit = async ev => {
   ev.preventDefault();
   const text = $("text").value.trim(), id = current;
   if (!text || !id || busy) return;
+  document.querySelector(".offline")?.remove();
+  document.querySelector(".msg.unsent")?.remove();
   busy = true; $("send").disabled = true; $("error").textContent = "";
   const mine = bubble(text, "person"), wait = bubble(t("thinking"), "guide wait");
   $("text").value = ""; grow();
   try {
     const {reply} = await api({action:"chat", user:id, text});
     wait.classList.remove("wait"); fill(wait, reply); $("log").scrollTop = $("log").scrollHeight;
-  } catch (e) { wait.remove(); mine.remove(); $("text").value = text; grow(); fail(e); }
+  } catch (e) {
+    wait.remove();
+    if (["chat", "network", "server"].includes(e.message) && id === current) offline(mine, text);
+    else { mine.remove(); $("text").value = text; grow(); fail(e); }
+  }
   busy = false; $("send").disabled = false;
 };
 function grow() { const x = $("text"); x.style.height = "auto"; x.style.height = x.scrollHeight + 2 + "px"; }

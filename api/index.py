@@ -78,6 +78,7 @@ def handle(d,cookie,ip,secure):
         text=str(d.get("text","")).strip()[:1000]
         if not text: return 400,{"error":"empty"},None
         reply=talk.reply(db(),user,text)
+        if reply is None: return 503,{"error":"chat"},None
         return 200,{"reply":reply},None
     return 400,{"error":"unknown"},None
 class handler(BaseHTTPRequestHandler):

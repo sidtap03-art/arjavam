@@ -85,6 +85,11 @@ fieldset label input,fieldset label select{color:var(--ink)}
 .msg.guide strong{display:block;font:400 23px/1.45 Display,Georgia,serif;margin-bottom:8px}
 .msg.person{align-self:flex-end;max-width:82%;background:var(--soft);padding:10px 16px;border-radius:18px 18px 4px 18px}
 .msg.wait{color:var(--mute)}
+.msg.unsent{opacity:.55}
+.offline{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;padding:12px 0;text-align:center}
+.offline svg{width:64px;height:64px;color:var(--mute);stroke-width:2}
+.offline strong{font:400 23px/1.4 Display,Georgia,serif}
+.offline span{color:var(--mute);font-size:15px;margin-bottom:8px}
 .empty{display:flex;flex-direction:column;flex:none}
 .empty h1{font-size:clamp(38px,6vw,48px);line-height:1.2;overflow-wrap:anywhere}
 .empty p{font-size:21px;color:var(--mute);margin:8px 0 26px}

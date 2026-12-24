@@ -4,6 +4,8 @@ root=pathlib.Path(__file__).resolve().parent.parent
 os.environ.update(APP_PASSCODE="test-pass-123",APP_DB=os.path.join(tempfile.mkdtemp(),"t.db"),GEMINI_API_KEY="")
 sys.path[:0]=[str(root/"api"),str(root/"lib")]
 import index, talk
+real_llm=talk.llm; seen=[]
+talk.llm=lambda p: seen.append(p) or {"reply":"(Gemini reply)","facts":[],"reports":[]}
 h=index.handle
 s,_,c=h({"action":"login","code":"test-pass-123"},None,"1.1.1.1",False); assert s==200
 _,_,c2=h({"action":"login","code":"test-pass-123"},None,"1.1.1.1",False)
@@ -26,14 +28,22 @@ assert h({"action":"people"},c,"x",False)[1]["people"]==[]
 for i in range(10): assert h({"action":"login","code":"no"},None,"9.9.9.9",False)[0]==401
 assert h({"action":"login","code":"test-pass-123"},None,"9.9.9.9",False)[0]==429
 index.db().execute("DELETE FROM attempt")
-# Gemini path, faked: used only when it adds something
-seen=[]; talk.llm=lambda p: seen.append(p) or {"reply":"(Gemini reply)","facts":["Doing an MBA"],"reports":[]}
-u=save(name="Arjun",date="1995-02-14",gender="male")[1]["user"]
-chat("How does 2028 look?"); assert not seen
-assert chat("I am doing an MBA, should I switch in 2028?")=="(Gemini reply)"
-chat("How does 2029 look?"); assert len(seen)==2   # remembered details change the answer, so Gemini is used
+# Gemini gets the profile and the rules; what it learns is kept
+u=save(name="Arjun",date="1995-02-14",gender="male",time="08:20",lat="18.52",lon="73.86")[1]["user"]
+talk.llm=lambda p: seen.append(p) or {"reply":"(Gemini reply)","facts":["Doing an MBA"],"reports":[]}
+assert chat("Tell me something interesting",u)=="(Gemini reply)"
+for x in ["sun sign Aquarius","moon sign","birth star","rising sign","Chinese day element","life path number 4"]: assert x in seen[-1],x
+assert "never ask them to pick an area or a year" in seen[-1]
+chat("And another?",u); assert "Doing an MBA" in seen[-1]
+assert "rising sign" not in talk.traits({"date":"1995-02-14","time":""})
+# connection failure: an error, not a stock answer, and nothing is saved
+talk.llm=lambda p: None
+n=len(h({"action":"history","user":u},c,"x",False)[1]["messages"])
+s,b,_=h({"action":"chat","user":u,"text":"Tell me something"},c,"x",False); assert s==503 and b=={"error":"chat"}
+assert len(h({"action":"history","user":u},c,"x",False)[1]["messages"])==n
+assert "14416" in chat("I want to die",u)   # safety text works without Gemini
 h({"action":"delete","user":u,"what":"person"},c,"x",False)
-u=save(name="Y",date="1995-02-14",gender="male")[1]["user"]
+talk.llm=lambda p: {"reply":"(Gemini reply)"}
 # Access codes: separate spaces, admin only management, switching off locks the user out
 def admin(**k): return h(k,c,"x",False)
 code=admin(action="code_new",label="Ravi")[1]["code"]; other=admin(action="code_new",label="Sita")[1]["code"]
@@ -60,6 +70,5 @@ w=save(name="W",date="1990-07-01",gender="male",time="10:00",lat=p["lat"],lon=p[
 assert talk.brain.person(index.db(),w)[1]["tz"]=="1.0"
 assert save(name="Z",date="1990-07-01",gender="male",lat="1",lon="1",zone="No/Such")[0]==400
 assert h({"action":"places","q":"pune"},None,"x",False)[0]==401
-assert talk.traits("1995-02-14")=="Sun sign Aquarius, life path 4"
-assert "not set" in admin(action="code_check")[1]["error"] if talk.llm.__name__=="llm" else True
+talk.llm=real_llm; assert "not set" in admin(action="code_check")[1]["error"]
 print("ALL CHECKS PASSED")
