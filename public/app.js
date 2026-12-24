@@ -4,12 +4,12 @@ const T = {
     detailsTitle:"Birth details",name:"Name",date:"Date of birth",gender:"Gender",female:"Female",male:"Male",better:"For a better response, share your birth time and place too. Both are optional.",
     time:"Time of birth",place:"Place of birth",typePlace:"Type a city or town",nearest:"Not listed? Choose the nearest town. Place names: GeoNames.",noPlace:"Nothing found. Try the nearest town.",pick:"Choose your place from the list, or leave it empty.",check:"Test chat connection",checking:"Testing…",chatOk:"Gemini is working",chatBad:"Gemini is not working",save:"Start chatting",send:"Send",placeholder:"Ask anything",
     hello:"Namaste, {name}.",empty:"What is on your mind?",ideas:["Should I change my job?","How will things be at home?","How is my money looking?"],menu:"People",options:"Options",codes:"Access codes",codesHint:"Give each user their own code. What they save stays under that code. You see how much they use it here, not what they write.",label:"User's name",create:"Create code",shareOnce:"Send this link to the person. It signs them in by itself, so send it only to them. It will not be shown again.",copyLink:"Copy invite link",orCode:"Or they can type this code:",me:"Your details",other:"Add family member or friend",copied:"Copied",close:"Close",off:"Turn off",on:"Turn on",isoff:"Off",questions:"Questions",persons:"People",last:"Last sign-in",never:"Not used yet",askCode:"Delete this code and everything saved under it?",signout:"Sign out",thinking:"Thinking…",cancel:"Cancel",del:"Delete",askClear:"Delete this chat and the details remembered from it?",askRemove:"Delete this person and everything saved about them?",
-    disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That code is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",chat:"Can't connect right now",kept:"Your message was not sent.",retry:"Try again",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी"},
+    disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That code is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",chat:"Can't connect right now",kept:"Your message was not sent.",retry:"Try again",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी",original:"Show original",translating:"Translating…",mic:"Speak",micStop:"Stop listening",micBlocked:"Allow the microphone for this site to speak.",micFail:"Could not hear that. Try again or type."},
   hi: {headline:"जो मन में है, पूछिए",intro:"हिन्दी या अंग्रेज़ी में खुलकर बात कीजिए।",next:"आगे बढ़ें",back:"पीछे",step1:"यह किसके लिए है?",step2:"कब और कहाँ?",passcode:"एक्सेस कोड",enter:"आगे बढ़ें",add:"परिवार या मित्र जोड़ें",edit:"विवरण बदलें",clear:"चैट हटाएँ",remove:"व्यक्ति हटाएँ",
     detailsTitle:"जन्म का विवरण",name:"नाम",date:"जन्म तिथि",gender:"लिंग",female:"महिला",male:"पुरुष",better:"बेहतर जवाब के लिए जन्म का समय और स्थान भी बताएँ। दोनों वैकल्पिक हैं।",
     time:"जन्म का समय",place:"जन्म स्थान",typePlace:"शहर या कस्बे का नाम लिखें",nearest:"नाम नहीं मिला? नज़दीकी कस्बा चुनें। स्थान: GeoNames।",noPlace:"कुछ नहीं मिला। नज़दीकी कस्बा आज़माएँ।",pick:"सूची से अपना स्थान चुनें, या खाली छोड़ें।",check:"चैट कनेक्शन जाँचें",checking:"जाँच रहे हैं…",chatOk:"Gemini काम कर रहा है",chatBad:"Gemini काम नहीं कर रहा",save:"बातचीत शुरू करें",send:"भेजें",placeholder:"कुछ भी पूछें",
     hello:"नमस्ते, {name}।",empty:"आपके मन में क्या है?",ideas:["क्या मुझे नौकरी बदलनी चाहिए?","घर में हालात कैसे रहेंगे?","पैसों का हाल कैसा रहेगा?"],menu:"लोग",options:"विकल्प",codes:"एक्सेस कोड",codesHint:"हर उपयोगकर्ता को अलग कोड दें। उनकी जानकारी उसी कोड में रहती है। यहाँ आप उपयोग की मात्रा देखते हैं, उनकी बातें नहीं।",label:"उपयोगकर्ता का नाम",create:"कोड बनाएँ",shareOnce:"यह लिंक उस व्यक्ति को भेजें। इससे वे सीधे अंदर आ जाएँगे, इसलिए केवल उन्हीं को भेजें। यह दोबारा नहीं दिखेगा।",copyLink:"निमंत्रण लिंक कॉपी करें",orCode:"या वे यह कोड लिख सकते हैं:",me:"आपका विवरण",other:"परिवार या मित्र जोड़ें",copied:"कॉपी हो गया",close:"बंद करें",off:"बंद करें",on:"चालू करें",isoff:"बंद",questions:"सवाल",persons:"लोग",last:"पिछला साइन-इन",never:"अभी इस्तेमाल नहीं हुआ",askCode:"यह कोड और इसमें सहेजी सारी जानकारी हटाएँ?",signout:"साइन आउट",thinking:"सोच रहे हैं…",cancel:"रद्द करें",del:"हटाएँ",askClear:"यह चैट और इससे याद रखी गई बातें हटाएँ?",askRemove:"इस व्यक्ति और उनकी सारी जानकारी को हटाएँ?",
-    disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"कोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",chat:"अभी कनेक्ट नहीं हो पा रहा",kept:"आपका संदेश नहीं गया।",retry:"फिर कोशिश करें",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English"}
+    disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"कोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",chat:"अभी कनेक्ट नहीं हो पा रहा",kept:"आपका संदेश नहीं गया।",retry:"फिर कोशिश करें",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English",original:"मूल देखें",translating:"अनुवाद हो रहा है…",mic:"बोलकर पूछें",micStop:"सुनना बंद करें",micBlocked:"बोलने के लिए इस साइट को माइक की अनुमति दें।",micFail:"सुनाई नहीं दिया। फिर बोलें या लिखें।"}
 };
 let lang = "en", current = "", people = [], busy = false;
 try { lang = localStorage.getItem("lang") === "hi" ? "hi" : "en"; } catch {}
@@ -23,6 +23,7 @@ function words() {
   $("code").placeholder = t("passcode"); $("code").setAttribute("aria-label", t("passcode"));
   $("place").placeholder = t("typePlace");
   if (document.querySelector(".empty")) welcome();
+  $("mic").setAttribute("aria-label", t(listening ? "micStop" : "mic"));
   $("send").setAttribute("aria-label", t("send")); $("menu").setAttribute("aria-label", t("menu")); $("tools").querySelector("summary").setAttribute("aria-label", t("options"));
   $("code-label").placeholder = t("label"); $("code-label").setAttribute("aria-label", t("label"));
   heading();
@@ -55,8 +56,32 @@ function bubble(text, who) {
   document.querySelector(".empty")?.remove();
   const d = document.createElement("div");
   d.className = "msg " + who; fill(d, text);
+  if (who === "guide") translator(d, text);
   $("log").append(d); $("log").scrollTop = $("log").scrollHeight;
   return d;
+}
+// Every reply can be read in the other language. The translation is fetched once, then switching is instant.
+function translator(d, original) {
+  const to = /[\u0900-\u097F]/.test(original) ? "en" : "hi", id = current;
+  const b = document.createElement("button"); let other = "", shown = false;
+  const show = translated => {
+    shown = translated; fill(d, translated ? other : original); d.append(b);
+    if (translated) b.dataset.t = "original"; else delete b.dataset.t;
+    b.textContent = translated ? t("original") : to === "hi" ? "हिन्दी में पढ़ें" : "Read in English";
+  };
+  b.type = "button"; b.className = "link translate";
+  b.onclick = async () => {
+    if (shown) return show(false);
+    if (!other) {
+      b.disabled = true; b.textContent = t("translating"); $("error").textContent = "";
+      try { other = (await api({action:"translate", user:id, text:original, to})).text; }
+      catch (e) { show(false); fail(e); }
+      b.disabled = false;
+      if (!other) return;
+    }
+    show(true);
+  };
+  show(false);
 }
 function welcome() {
   const p = people.find(p => p.id === current), box = document.createElement("div"), hi = document.createElement("h1"), sub = document.createElement("p");
@@ -94,7 +119,7 @@ function list() {
   heading();
 }
 async function open(id) {
-  current = id; $("app").classList.remove("open"); list();
+  stopListening(); current = id; $("app").classList.remove("open"); list();
   if (!id) { $("details").reset(); clearPlace(); step(1); view(true); $("name").focus(); return; }
   view(false); $("log").replaceChildren(); 
   try {
@@ -135,6 +160,7 @@ $("composer").onsubmit = async ev => {
   ev.preventDefault();
   const text = $("text").value.trim(), id = current;
   if (!text || !id || busy) return;
+  stopListening();
   document.querySelector(".offline")?.remove();
   document.querySelector(".msg.unsent")?.remove();
   busy = true; $("send").disabled = true; $("error").textContent = "";
@@ -142,7 +168,7 @@ $("composer").onsubmit = async ev => {
   $("text").value = ""; grow();
   try {
     const {reply} = await api({action:"chat", user:id, text});
-    wait.classList.remove("wait"); fill(wait, reply); $("log").scrollTop = $("log").scrollHeight;
+    wait.classList.remove("wait"); fill(wait, reply); translator(wait, reply); $("log").scrollTop = $("log").scrollHeight;
   } catch (e) {
     wait.remove();
     if (["chat", "network", "server"].includes(e.message) && id === current) offline(mine, text);
@@ -153,6 +179,29 @@ $("composer").onsubmit = async ev => {
 function grow() { const x = $("text"); x.style.height = "auto"; x.style.height = x.scrollHeight + 2 + "px"; }
 $("text").oninput = grow;
 $("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } };
+// Speech is turned into text by the browser itself, so it uses no Gemini tokens. The words land in the box to be checked before sending.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+var listening = null;
+$("mic").hidden = !Speech;
+function stopListening() {
+  if (!listening) return;
+  const r = listening; listening = null; r.onresult = r.onerror = r.onend = null; r.abort(); heard();
+}
+function heard() { $("mic").setAttribute("aria-pressed", !!listening); $("mic").setAttribute("aria-label", t(listening ? "micStop" : "mic")); }
+$("mic").onclick = () => {
+  if (listening) { listening.stop(); return; }
+  const r = new Speech(), before = $("text").value.trim();
+  r.lang = lang === "hi" ? "hi-IN" : "en-IN"; r.interimResults = true; r.continuous = false;
+  r.onresult = e => {
+    const said = [...e.results].map(x => x[0].transcript).join("");
+    $("text").value = (before ? before + " " : "") + said; grow();
+  };
+  r.onerror = e => { if (e.error !== "aborted") $("error").textContent = t(["not-allowed", "service-not-allowed"].includes(e.error) ? "micBlocked" : "micFail"); };
+  r.onend = () => { listening = null; heard(); };
+  $("error").textContent = ""; listening = r;
+  try { r.start(); } catch { listening = null; $("error").textContent = t("micFail"); }
+  heard();
+};
 let picked = null, timer = 0;
 function clearPlace() { picked = null; clearTimeout(timer); $("places").hidden = true; $("places").replaceChildren(); }
 $("place").oninput = () => {

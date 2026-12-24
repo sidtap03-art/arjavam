@@ -74,6 +74,12 @@ def handle(d,cookie,ip,secure):
     if a=="history": return 200,{"messages":brain.history(db(),user)},None
     if a=="delete":
         (brain.delete_person if d.get("what")=="person" else brain.delete_chat)(db(),user); return 200,{"ok":True},None
+    if a=="translate":
+        text=str(d.get("text","")).strip()[:4000]; to=d.get("to")
+        if not text or to not in ("en","hi"): return 400,{"error":"empty"},None
+        out=talk.translate(text,to)
+        if out is None: return 503,{"error":"chat"},None
+        return 200,{"text":out},None
     if a=="chat":
         text=str(d.get("text","")).strip()[:1000]
         if not text: return 400,{"error":"empty"},None

@@ -44,6 +44,16 @@ assert len(h({"action":"history","user":u},c,"x",False)[1]["messages"])==n
 assert "14416" in chat("I want to die",u)   # safety text works without Gemini
 h({"action":"delete","user":u,"what":"person"},c,"x",False)
 talk.llm=lambda p: {"reply":"(Gemini reply)"}
+# Translation: only for your own chat, and an error when Gemini is away
+talk.llm=lambda p: seen.append(p) or {"reply":"नमस्ते"}
+w2=save(name="Tara",date="1992-03-03",gender="female")[1]["user"]
+assert h({"action":"translate","user":w2,"text":"Hello","to":"hi"},c,"x",False)[:2]==(200,{"text":"नमस्ते"}) and "Hindi" in seen[-1]
+assert h({"action":"translate","user":"nope","text":"Hello","to":"hi"},c,"x",False)[0]==404
+talk.llm=lambda p: None
+assert h({"action":"translate","user":w2,"text":"Hello","to":"hi"},c,"x",False)[0]==503
+h({"action":"delete","user":w2,"what":"person"},c,"x",False)
+talk.llm=lambda p: {"reply":"(Gemini reply)"}
+
 # Access codes: separate spaces, admin only management, switching off locks the user out
 def admin(**k): return h(k,c,"x",False)
 code=admin(action="code_new",label="Ravi")[1]["code"]; other=admin(action="code_new",label="Sita")[1]["code"]
