@@ -1,15 +1,15 @@
 const $ = id => document.getElementById(id);
 const T = {
-  en: {headline:"Ask what is on your mind",intro:"Talk it through in English or Hindi.",next:"Continue",back:"Back",step1:"Who is this reading for?",step2:"When and where?",passcode:"Passcode",enter:"Enter",add:"Add a person",edit:"Edit details",clear:"Delete chat",remove:"Delete person",
+  en: {headline:"Ask what is on your mind",intro:"Talk it through in English or Hindi.",next:"Continue",back:"Back",step1:"Whose birth details are these?",step2:"When and where?",passcode:"Access code",enter:"Enter",add:"Add family or friend",edit:"Edit details",clear:"Delete chat",remove:"Delete person",
     detailsTitle:"Birth details",name:"Name",date:"Date of birth",gender:"Gender",female:"Female",male:"Male",better:"For a better response, share your birth time and place too. Both are optional.",
     time:"Time of birth",place:"Place of birth",none:"Not sure",other:"Other place",lat:"Latitude",lon:"Longitude",tz:"UTC offset (hours)",save:"Start chatting",send:"Send",placeholder:"Ask anything",
-    hello:"Namaste, {name}.",empty:"What is on your mind?",ideas:["Should I change my job?","How will things be at home?","How is my money looking?"],menu:"People",options:"Options",codes:"Access codes",codesHint:"Give each user their own code. What they save stays under that code. You see how much they use it here, not what they write.",label:"User's name",create:"Create code",shareOnce:"Share this code now. It will not be shown again.",copy:"Copy",copied:"Copied",close:"Close",off:"Turn off",on:"Turn on",isoff:"Off",questions:"Questions",persons:"People",last:"Last sign-in",never:"Not used yet",askCode:"Delete this code and everything saved under it?",signout:"Sign out",thinking:"Thinking…",cancel:"Cancel",del:"Delete",askClear:"Delete this chat and the details remembered from it?",askRemove:"Delete this person and everything saved about them?",
-    disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That passcode is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी"},
-  hi: {headline:"जो मन में है, पूछिए",intro:"हिन्दी या अंग्रेज़ी में खुलकर बात कीजिए।",next:"आगे बढ़ें",back:"पीछे",step1:"यह किसके लिए है?",step2:"कब और कहाँ?",passcode:"पासकोड",enter:"आगे बढ़ें",add:"व्यक्ति जोड़ें",edit:"विवरण बदलें",clear:"चैट हटाएँ",remove:"व्यक्ति हटाएँ",
+    hello:"Namaste, {name}.",empty:"What is on your mind?",ideas:["Should I change my job?","How will things be at home?","How is my money looking?"],menu:"People",options:"Options",codes:"Access codes",codesHint:"Give each user their own code. What they save stays under that code. You see how much they use it here, not what they write.",label:"User's name",create:"Create code",shareOnce:"Send this link to the person. It signs them in by itself, so send it only to them. It will not be shown again.",copyLink:"Copy invite link",orCode:"Or they can type this code:",me:"Your details",other:"Add family member or friend",copied:"Copied",close:"Close",off:"Turn off",on:"Turn on",isoff:"Off",questions:"Questions",persons:"People",last:"Last sign-in",never:"Not used yet",askCode:"Delete this code and everything saved under it?",signout:"Sign out",thinking:"Thinking…",cancel:"Cancel",del:"Delete",askClear:"Delete this chat and the details remembered from it?",askRemove:"Delete this person and everything saved about them?",
+    disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That code is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी"},
+  hi: {headline:"जो मन में है, पूछिए",intro:"हिन्दी या अंग्रेज़ी में खुलकर बात कीजिए।",next:"आगे बढ़ें",back:"पीछे",step1:"यह किसके लिए है?",step2:"कब और कहाँ?",passcode:"एक्सेस कोड",enter:"आगे बढ़ें",add:"परिवार या मित्र जोड़ें",edit:"विवरण बदलें",clear:"चैट हटाएँ",remove:"व्यक्ति हटाएँ",
     detailsTitle:"जन्म का विवरण",name:"नाम",date:"जन्म तिथि",gender:"लिंग",female:"महिला",male:"पुरुष",better:"बेहतर जवाब के लिए जन्म का समय और स्थान भी बताएँ। दोनों वैकल्पिक हैं।",
     time:"जन्म का समय",place:"जन्म स्थान",none:"पता नहीं",other:"अन्य स्थान",lat:"अक्षांश",lon:"देशांतर",tz:"UTC से अंतर (घंटे)",save:"बातचीत शुरू करें",send:"भेजें",placeholder:"कुछ भी पूछें",
-    hello:"नमस्ते, {name}।",empty:"आपके मन में क्या है?",ideas:["क्या मुझे नौकरी बदलनी चाहिए?","घर में हालात कैसे रहेंगे?","पैसों का हाल कैसा रहेगा?"],menu:"लोग",options:"विकल्प",codes:"एक्सेस कोड",codesHint:"हर उपयोगकर्ता को अलग कोड दें। उनकी जानकारी उसी कोड में रहती है। यहाँ आप उपयोग की मात्रा देखते हैं, उनकी बातें नहीं।",label:"उपयोगकर्ता का नाम",create:"कोड बनाएँ",shareOnce:"यह कोड अभी भेज दें। यह दोबारा नहीं दिखेगा।",copy:"कॉपी करें",copied:"कॉपी हो गया",close:"बंद करें",off:"बंद करें",on:"चालू करें",isoff:"बंद",questions:"सवाल",persons:"लोग",last:"पिछला साइन-इन",never:"अभी इस्तेमाल नहीं हुआ",askCode:"यह कोड और इसमें सहेजी सारी जानकारी हटाएँ?",signout:"साइन आउट",thinking:"सोच रहे हैं…",cancel:"रद्द करें",del:"हटाएँ",askClear:"यह चैट और इससे याद रखी गई बातें हटाएँ?",askRemove:"इस व्यक्ति और उनकी सारी जानकारी को हटाएँ?",
-    disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"पासकोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English"}
+    hello:"नमस्ते, {name}।",empty:"आपके मन में क्या है?",ideas:["क्या मुझे नौकरी बदलनी चाहिए?","घर में हालात कैसे रहेंगे?","पैसों का हाल कैसा रहेगा?"],menu:"लोग",options:"विकल्प",codes:"एक्सेस कोड",codesHint:"हर उपयोगकर्ता को अलग कोड दें। उनकी जानकारी उसी कोड में रहती है। यहाँ आप उपयोग की मात्रा देखते हैं, उनकी बातें नहीं।",label:"उपयोगकर्ता का नाम",create:"कोड बनाएँ",shareOnce:"यह लिंक उस व्यक्ति को भेजें। इससे वे सीधे अंदर आ जाएँगे, इसलिए केवल उन्हीं को भेजें। यह दोबारा नहीं दिखेगा।",copyLink:"निमंत्रण लिंक कॉपी करें",orCode:"या वे यह कोड लिख सकते हैं:",me:"आपका विवरण",other:"परिवार या मित्र जोड़ें",copied:"कॉपी हो गया",close:"बंद करें",off:"बंद करें",on:"चालू करें",isoff:"बंद",questions:"सवाल",persons:"लोग",last:"पिछला साइन-इन",never:"अभी इस्तेमाल नहीं हुआ",askCode:"यह कोड और इसमें सहेजी सारी जानकारी हटाएँ?",signout:"साइन आउट",thinking:"सोच रहे हैं…",cancel:"रद्द करें",del:"हटाएँ",askClear:"यह चैट और इससे याद रखी गई बातें हटाएँ?",askRemove:"इस व्यक्ति और उनकी सारी जानकारी को हटाएँ?",
+    disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"कोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English"}
 };
 const CITIES = [["Ahmedabad",23.02,72.57],["Bengaluru",12.97,77.59],["Bhopal",23.26,77.41],["Bhubaneswar",20.30,85.82],["Chandigarh",30.73,76.78],["Chennai",13.08,80.27],["Coimbatore",11.02,76.96],["Dehradun",30.32,78.03],["Delhi",28.61,77.21],["Guwahati",26.14,91.74],["Hyderabad",17.39,78.49],["Indore",22.72,75.86],["Jaipur",26.91,75.79],["Kanpur",26.45,80.33],["Kochi",9.93,76.27],["Kolkata",22.57,88.36],["Lucknow",26.85,80.95],["Mumbai",19.08,72.88],["Nagpur",21.15,79.09],["Patna",25.59,85.14],["Pune",18.52,73.86],["Raipur",21.25,81.63],["Ranchi",23.34,85.31],["Srinagar",34.08,74.80],["Surat",21.17,72.83],["Thiruvananthapuram",8.52,76.94],["Varanasi",25.32,82.97],["Visakhapatnam",17.69,83.22]];
 let lang = "en", current = "", people = [], busy = false;
@@ -32,7 +32,8 @@ function words() {
 }
 function heading() {
   const p = people.find(p => p.id === current);
-  $("title").textContent = p ? p.name : t("add");
+  $("title").textContent = p ? p.name : t(people.length ? "other" : "me");
+  $("new").hidden = !people.length;   // the first form is already on screen
 }
 async function api(body) {
   let res, data;
@@ -87,7 +88,7 @@ function list() {
 }
 async function open(id) {
   current = id; $("app").classList.remove("open"); list();
-  if (!id) { $("details").reset(); $("coords").hidden = true; step(1); view(true); return; }
+  if (!id) { $("details").reset(); $("coords").hidden = true; step(1); view(true); $("name").focus(); return; }
   view(false); $("log").replaceChildren(); 
   try {
     const {messages} = await api({action:"history", user:id});
@@ -187,8 +188,22 @@ $("access").onclick = () => { $("app").classList.remove("open"); $("code-new").h
 $("code-form").onsubmit = async ev => {
   ev.preventDefault();
   const d = await codeCall({action:"code_new", label:$("code-label").value});
-  if (d) { $("code-value").textContent = d.code; $("code-new").hidden = false; $("code-label").value = ""; $("code-copy").textContent = t("copy"); }
+  if (d) { $("code-value").textContent = d.code; $("code-new").hidden = false; $("code-label").value = ""; $("link-copy").textContent = t("copyLink"); }
 };
-$("code-copy").onclick = async () => { try { await navigator.clipboard.writeText($("code-value").textContent); $("code-copy").textContent = t("copied"); } catch {} };
+// The code travels after "#", which browsers never send to the server.
+const invite = () => `${location.origin}/#code=${$("code-value").textContent}`;
+$("link-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(invite()); $("link-copy").textContent = t("copied"); }
+  catch { prompt(t("copyLink"), invite()); }
+};
 $("signout").onclick = async () => { try { await api({action:"logout"}); location.reload(); } catch (e) { fail(e); } };
-words(); start();
+async function enter() {
+  const code = new URLSearchParams(location.hash.slice(1)).get("code");
+  if (code) {   // opened from an invite link
+    history.replaceState(null, "", location.pathname);
+    try { await api({action:"login", code}); } catch (e) { showGate(); fail(e, "gate-error"); return; }
+  }
+  start();
+}
+window.onhashchange = enter;
+words(); enter();
