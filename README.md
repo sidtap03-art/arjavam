@@ -28,6 +28,9 @@ person's name and saved details; on the free tier Google may use and review them
 AGPL-3.0 (required by the free Swiss Ephemeris licence). Keep the repository public.
 The wheel in `wheels/` is pyswisseph 2.10.3.2 built unchanged from its PyPI source.
 
+## Places
+Place names come from GeoNames (CC BY 4.0, geonames.org), packed into lib/places.tsv.gz.
+
 ## Access codes
 `APP_PASSCODE` is your own (admin) code. Do not share it. Sign in with it and open "Access codes" to create one code per user.
 Each code has its own people and chats, on any device. Turning a code off locks that user out; deleting it erases what was saved under it.

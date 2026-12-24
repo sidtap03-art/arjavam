@@ -49,8 +49,9 @@
           <h3 data-t="step2"></h3>
           <p class="hint" data-t="better"></p>
           <label><span data-t="time"></span><input id="time" type="time"></label>
-          <label><span data-t="place"></span><select id="city"></select></label>
-          <div id="coords" hidden><label><span data-t="lat"></span><input id="lat" inputmode="decimal"></label><label><span data-t="lon"></span><input id="lon" inputmode="decimal"></label><label><span data-t="tz"></span><input id="tz" inputmode="decimal" value="5.5"></label></div>
+          <label><span data-t="place"></span><input id="place" autocomplete="off" maxlength="60"></label>
+          <ul id="places" hidden></ul>
+          <p class="hint small" data-t="nearest"></p>
           <div class="actions"><button type="button" id="back" class="ghost" data-t="back"></button><button class="primary" data-t="save"></button></div>
         </fieldset>
       </form>
@@ -69,6 +70,7 @@
   <form id="code-form"><input id="code-label" maxlength="60" autocomplete="off" required><button class="primary" data-t="create"></button></form>
   <div id="code-new" hidden><p data-t="shareOnce"></p><button type="button" id="link-copy" class="primary" data-t="copyLink"></button><p class="hint" data-t="orCode"></p><output id="code-value"></output></div>
   <ul id="code-list"></ul>
+  <button type="button" id="check" class="ghost" data-t="check"></button><p class="hint" id="check-result" role="status"></p>
   <p class="error" id="code-error" role="alert"></p>
   <form method="dialog"><button class="ghost" data-t="close"></button></form></dialog>
 <script src="/app.js"></script>

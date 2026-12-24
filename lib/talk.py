@@ -1,5 +1,6 @@
 """Turns a message into a reply. Built-in replies only where they fully answer; everything else goes to Gemini."""
-import os, re, json, datetime as dt, urllib.request
+import os, re, json, time, datetime as dt, urllib.request, urllib.error
+import swisseph as swe
 import brain, core
 
 def verdicts(d,years):
@@ -12,18 +13,43 @@ def verdicts(d,years):
 def ensure(db,user,d,year):
     if not brain.locked_years(db,user,year): brain.lock(db,user,verdicts(d,[year]))
 
+# The newest model is often busy on free keys, so lighter ones stand behind it.
+MODELS=("gemini-flash-latest","gemini-flash-lite-latest","gemini-3.1-flash-lite")
+LAST={"model":"","error":""}
 def llm(prompt):
-    key=os.environ.get("GEMINI_API_KEY")
-    if not key: return None
-    url=f"https://generativelanguage.googleapis.com/v1beta/models/{os.environ.get('GEMINI_MODEL','gemini-flash-latest')}:generateContent"
-    body={"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":4000}}
-    req=urllib.request.Request(url,json.dumps(body).encode(),{"Content-Type":"application/json","x-goog-api-key":key})
-    for attempt in (1,2):
+    key=os.environ.get("GEMINI_API_KEY","").strip()
+    if not key: LAST.update(model="",error="GEMINI_API_KEY is not set"); return None
+    body=json.dumps({"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","maxOutputTokens":4000}}).encode()
+    started=time.time(); errors=[]
+    for model in dict.fromkeys([os.environ.get("GEMINI_MODEL","").strip() or MODELS[0],*MODELS]):
+        if time.time()-started>40: break
+        url=f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         try:
-            out=json.loads(json.load(urllib.request.urlopen(req,timeout=25))["candidates"][0]["content"]["parts"][0]["text"])
-            if isinstance(out,dict) and out.get("reply"): return out
-        except Exception as e: print("Gemini attempt",attempt,"failed:",type(e).__name__)
-    return None
+            req=urllib.request.Request(url,body,{"Content-Type":"application/json","x-goog-api-key":key})
+            parts=json.load(urllib.request.urlopen(req,timeout=20))["candidates"][0]["content"]["parts"]
+            text="".join(p.get("text","") for p in parts if not p.get("thought")).strip()
+            out=json.loads(re.sub(r"^```(?:json)?|```$","",text).strip())
+            if isinstance(out,dict) and out.get("reply"):
+                LAST.update(model=model,error=""); return out
+            errors.append(f"{model}: empty reply")
+        except urllib.error.HTTPError as e:
+            try: why=json.load(e)["error"]["message"]
+            except Exception: why=e.reason
+            errors.append(f"{model}: {e.code} {why}"[:200].replace(key,"***"))
+            if e.code in (401,403) or "API key" in str(why): break   # a bad key fails on every model
+        except Exception as e: errors.append(f"{model}: {type(e).__name__}")
+        print("Gemini failed:",errors[-1])
+    LAST.update(model="",error=" | ".join(errors)[:500]); return None
+def check():
+    out=llm('Return JSON {"reply":"ok"}')
+    return {"ok":bool(out),"model":LAST["model"],"error":LAST["error"]}
+def traits(date):
+    """Sun sign and life path number, so a question about the person has something to stand on."""
+    y,m,d=map(int,date.split("-"))
+    lon=swe.calc_ut(swe.julday(y,m,d,6.5),swe.SUN,swe.FLG_MOSEPH)[0][0]
+    n=sum(map(int,f"{y}{m}{d}"))
+    while n>9 and n not in (11,22): n=sum(map(int,str(n)))
+    return f"Sun sign {'Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces'.split()[int(lon//30)]}, life path {n}"
 
 AREA={"career":r"\b(job|career|work|exams?|stud(y|ies)|business|promot\w*|naukri)\b|नौकरी|करियर|कैरियर|काम|पढ़ाई|परीक्षा|व्यापार|प्रमोशन",
       "relationship":r"\b(relationships?|marriage|married|love|partner|breakup|shaadi|rishta|pyaar)\b|शादी|रिश्त|प्यार|विवाह|ब्रेकअप",
@@ -75,7 +101,7 @@ TEXT={"thanks":{"en":"Thank you, I've noted that and will keep it in mind.","hi"
  "how":{"en":"This blends several traditional astrology, numerology and tarot methods. It is not a proven way to predict events, so please don't base big decisions on it alone.","hi":"यह ज्योतिष, अंक ज्योतिष और टैरो की कई पारंपरिक पद्धतियों को मिलाकर बताता है। यह भविष्य बताने का प्रमाणित तरीका नहीं है, इसलिए केवल इसके आधार पर बड़े फ़ैसले न लें।"},
  "risk":{"en":"I'm really sorry you're feeling this way. You matter, and no chart or year decides that. Please call Tele-MANAS on 14416 (free, India) or emergency services on 112 now, or ask someone you trust to stay with you. Are you safe right now?","hi":"मुझे बहुत दुख है कि आप ऐसा महसूस कर रहे हैं। आपका जीवन मायने रखता है, और कोई कुंडली या साल इसे तय नहीं करता। कृपया अभी Tele-MANAS 14416 (निःशुल्क) या 112 पर कॉल करें, या किसी भरोसेमंद व्यक्ति को अपने पास बुलाएँ। क्या आप अभी सुरक्षित हैं?"},
  "scope":{"en":"I can only give an outlook for work, relationships and money.","hi":"मैं केवल करियर, रिश्ते और पैसे का अनुमान बता सकता हूँ।"},
- "open":{"en":"I couldn't work that one out just now. Try asking about your work, relationships or money in a particular year.","hi":"मैं अभी इसे ठीक से समझ नहीं पाया। किसी साल में अपने करियर, रिश्ते या पैसे के बारे में पूछिए।"}}
+ "open":{"en":"I can't chat freely just now. Please try again in a minute. Meanwhile I can still tell you about your work, relationships or money.","hi":"मैं अभी खुलकर बात नहीं कर पा रहा हूँ। एक मिनट बाद फिर कोशिश करें। तब तक मैं करियर, रिश्ते या पैसे का हाल बता सकता हूँ।"}}
 
 def record(db,user,d,r):
     y=int(r["year"])
@@ -114,7 +140,8 @@ def reply(db,user,text):
       "Plain sentences only: no tables, lists, headings or markdown. If the reply has two or more sentences, make the first a short direct answer. "
       "No medical, legal, investment or fearful claims. No offers of follow-ups. At most one short question, only if the answer depends on it. "
       "If they express thoughts of self-harm, give no outlook; urge them to call Tele-MANAS 14416 or 112.\n"
-      f"Person: {name}. Saved details: {known}. If a new statement contradicts one, ask which is current.\n"
+      "If they ask about themselves or their nature, answer warmly with what these traditionally suggest, plus their saved details; speak of tendencies, not facts, and do not name the system. "
+      f"Person: {name}. Born {d['date'][:4]}. {traits(d['date'])}. Saved details: {known}. If a new statement contradicts one, ask which is current.\n"
       f"Recent chat: {hist}\nNew message: {text!r}")
     if out:
         for f in out.get("facts",[])[:5]: brain.add_fact(db,user,str(f))

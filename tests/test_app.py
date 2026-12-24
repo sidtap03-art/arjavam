@@ -51,4 +51,15 @@ admin(action="code_set",id=row["id"],active=True); assert h({"action":"people"},
 admin(action="code_delete",id=row["id"]); assert h({"action":"people"},r,"x",False)[0]==401
 assert not index.db().execute("SELECT 1 FROM person WHERE id=?",(ru,)).fetchone()
 assert "Max-Age=0" in h({"action":"logout"},s2,"x",False)[2]
+# Places: small towns, old and Hindi names, time zones, summer time
+def find(q): return h({"action":"places","q":q},c,"x",False)[1]["places"]
+for q in ["Baramati","Hoshangabad","Bombay","Allahabad","पुणे","Gorakhpur","Sikar","London"]: assert find(q),q
+assert "Maharashtra" in find("Baramati")[0]["label"] and "Odisha" in find("Bhubaneswar")[0]["label"]
+p=find("London")[0]
+w=save(name="W",date="1990-07-01",gender="male",time="10:00",lat=p["lat"],lon=p["lon"],zone=p["zone"],place=p["label"])[1]["user"]
+assert talk.brain.person(index.db(),w)[1]["tz"]=="1.0"
+assert save(name="Z",date="1990-07-01",gender="male",lat="1",lon="1",zone="No/Such")[0]==400
+assert h({"action":"places","q":"pune"},None,"x",False)[0]==401
+assert talk.traits("1995-02-14")=="Sun sign Aquarius, life path 4"
+assert "not set" in admin(action="code_check")[1]["error"] if talk.llm.__name__=="llm" else True
 print("ALL CHECKS PASSED")

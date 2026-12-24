@@ -2,7 +2,7 @@ import json, os, sys, time, hmac, hashlib, threading, pathlib, datetime as dt
 from http.server import BaseHTTPRequestHandler
 from http.cookies import SimpleCookie
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/"lib"))
-import brain, talk
+import brain, talk, places
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 LOCK=threading.Lock(); _db=None
 def db():
@@ -27,6 +27,9 @@ def clean(d):
     out={"date":dt.date.fromisoformat(d["date"]).isoformat(),"gender":"female" if d.get("gender")=="female" else "male","time":"","lat":"","lon":"","tz":"5.5"}
     if not 1900<=int(out["date"][:4])<=dt.date.today().year: raise ValueError("date")
     if d.get("time"): out["time"]=dt.time.fromisoformat(d["time"]).strftime("%H:%M")
+    if d.get("zone") and d.get("lat") and d.get("lon"):   # a place picked from the list
+        d={**d,"tz":places.offset(str(d["zone"]),out["date"],out["time"])}
+        out["place"]=str(d.get("place",""))[:120]
     if d.get("lat") not in ("",None) and d.get("lon") not in ("",None):
         lat,lon,tz=float(d["lat"]),float(d["lon"]),float(d.get("tz") or 5.5)
         if not (-66<=lat<=66 and -180<=lon<=180 and -12<=tz<=14): raise ValueError("place")
@@ -53,6 +56,7 @@ def handle(d,cookie,ip,secure):
             label=str(d.get("label","")).strip()[:60]
             if not label: return 400,{"error":"details"},None
             return 200,{"code":brain.new_code(db(),label),"codes":brain.codes(db())},None
+        if a=="code_check": return 200,talk.check(),None
         cid=str(d.get("id",""))
         if a=="code_set": brain.set_code(db(),cid,d.get("active") is True)
         elif a=="code_delete": brain.delete_code(db(),cid)
@@ -62,8 +66,9 @@ def handle(d,cookie,ip,secure):
         name=str(d.get("name","")).strip()[:60]
         if not name: return 400,{"error":"details"},None
         try: data=clean(d)
-        except (ValueError,KeyError,TypeError): return 400,{"error":"details"},None
+        except (ValueError,KeyError,TypeError,OSError): return 400,{"error":"details"},None
         return 200,{"user":brain.save_person(db(),name,data,owner)},None
+    if a=="places": return 200,{"places":places.search(str(d.get("q",""))[:60])},None
     user=str(d.get("user",""))
     if not brain.owns(db(),owner,user): return 404,{"error":"missing"},None
     if a=="history": return 200,{"messages":brain.history(db(),user)},None

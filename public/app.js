@@ -2,16 +2,15 @@ const $ = id => document.getElementById(id);
 const T = {
   en: {headline:"Ask what is on your mind",intro:"Talk it through in English or Hindi.",next:"Continue",back:"Back",step1:"Whose birth details are these?",step2:"When and where?",passcode:"Access code",enter:"Enter",add:"Add family or friend",edit:"Edit details",clear:"Delete chat",remove:"Delete person",
     detailsTitle:"Birth details",name:"Name",date:"Date of birth",gender:"Gender",female:"Female",male:"Male",better:"For a better response, share your birth time and place too. Both are optional.",
-    time:"Time of birth",place:"Place of birth",none:"Not sure",other:"Other place",lat:"Latitude",lon:"Longitude",tz:"UTC offset (hours)",save:"Start chatting",send:"Send",placeholder:"Ask anything",
+    time:"Time of birth",place:"Place of birth",typePlace:"Type a city or town",nearest:"Not listed? Choose the nearest town. Place names: GeoNames.",noPlace:"Nothing found. Try the nearest town.",pick:"Choose your place from the list, or leave it empty.",check:"Test chat connection",checking:"Testing…",chatOk:"Gemini is working",chatBad:"Gemini is not working",save:"Start chatting",send:"Send",placeholder:"Ask anything",
     hello:"Namaste, {name}.",empty:"What is on your mind?",ideas:["Should I change my job?","How will things be at home?","How is my money looking?"],menu:"People",options:"Options",codes:"Access codes",codesHint:"Give each user their own code. What they save stays under that code. You see how much they use it here, not what they write.",label:"User's name",create:"Create code",shareOnce:"Send this link to the person. It signs them in by itself, so send it only to them. It will not be shown again.",copyLink:"Copy invite link",orCode:"Or they can type this code:",me:"Your details",other:"Add family member or friend",copied:"Copied",close:"Close",off:"Turn off",on:"Turn on",isoff:"Off",questions:"Questions",persons:"People",last:"Last sign-in",never:"Not used yet",askCode:"Delete this code and everything saved under it?",signout:"Sign out",thinking:"Thinking…",cancel:"Cancel",del:"Delete",askClear:"Delete this chat and the details remembered from it?",askRemove:"Delete this person and everything saved about them?",
     disclaimer:"Based on traditional systems. Not a proven predictor.",wrong:"That code is not right.",tries:"Too many tries. Wait 10 minutes.",details:"Check the birth details and try again.",server:"Something went wrong. Please try again.",network:"Could not connect. Check your internet and try again.",other_lang:"हिन्दी"},
   hi: {headline:"जो मन में है, पूछिए",intro:"हिन्दी या अंग्रेज़ी में खुलकर बात कीजिए।",next:"आगे बढ़ें",back:"पीछे",step1:"यह किसके लिए है?",step2:"कब और कहाँ?",passcode:"एक्सेस कोड",enter:"आगे बढ़ें",add:"परिवार या मित्र जोड़ें",edit:"विवरण बदलें",clear:"चैट हटाएँ",remove:"व्यक्ति हटाएँ",
     detailsTitle:"जन्म का विवरण",name:"नाम",date:"जन्म तिथि",gender:"लिंग",female:"महिला",male:"पुरुष",better:"बेहतर जवाब के लिए जन्म का समय और स्थान भी बताएँ। दोनों वैकल्पिक हैं।",
-    time:"जन्म का समय",place:"जन्म स्थान",none:"पता नहीं",other:"अन्य स्थान",lat:"अक्षांश",lon:"देशांतर",tz:"UTC से अंतर (घंटे)",save:"बातचीत शुरू करें",send:"भेजें",placeholder:"कुछ भी पूछें",
+    time:"जन्म का समय",place:"जन्म स्थान",typePlace:"शहर या कस्बे का नाम लिखें",nearest:"नाम नहीं मिला? नज़दीकी कस्बा चुनें। स्थान: GeoNames।",noPlace:"कुछ नहीं मिला। नज़दीकी कस्बा आज़माएँ।",pick:"सूची से अपना स्थान चुनें, या खाली छोड़ें।",check:"चैट कनेक्शन जाँचें",checking:"जाँच रहे हैं…",chatOk:"Gemini काम कर रहा है",chatBad:"Gemini काम नहीं कर रहा",save:"बातचीत शुरू करें",send:"भेजें",placeholder:"कुछ भी पूछें",
     hello:"नमस्ते, {name}।",empty:"आपके मन में क्या है?",ideas:["क्या मुझे नौकरी बदलनी चाहिए?","घर में हालात कैसे रहेंगे?","पैसों का हाल कैसा रहेगा?"],menu:"लोग",options:"विकल्प",codes:"एक्सेस कोड",codesHint:"हर उपयोगकर्ता को अलग कोड दें। उनकी जानकारी उसी कोड में रहती है। यहाँ आप उपयोग की मात्रा देखते हैं, उनकी बातें नहीं।",label:"उपयोगकर्ता का नाम",create:"कोड बनाएँ",shareOnce:"यह लिंक उस व्यक्ति को भेजें। इससे वे सीधे अंदर आ जाएँगे, इसलिए केवल उन्हीं को भेजें। यह दोबारा नहीं दिखेगा।",copyLink:"निमंत्रण लिंक कॉपी करें",orCode:"या वे यह कोड लिख सकते हैं:",me:"आपका विवरण",other:"परिवार या मित्र जोड़ें",copied:"कॉपी हो गया",close:"बंद करें",off:"बंद करें",on:"चालू करें",isoff:"बंद",questions:"सवाल",persons:"लोग",last:"पिछला साइन-इन",never:"अभी इस्तेमाल नहीं हुआ",askCode:"यह कोड और इसमें सहेजी सारी जानकारी हटाएँ?",signout:"साइन आउट",thinking:"सोच रहे हैं…",cancel:"रद्द करें",del:"हटाएँ",askClear:"यह चैट और इससे याद रखी गई बातें हटाएँ?",askRemove:"इस व्यक्ति और उनकी सारी जानकारी को हटाएँ?",
     disclaimer:"पारंपरिक पद्धतियों पर आधारित। भविष्य बताने का प्रमाणित तरीका नहीं।",wrong:"कोड सही नहीं है।",tries:"बहुत बार कोशिश हुई। 10 मिनट रुकें।",details:"जन्म का विवरण जाँचकर फिर कोशिश करें।",server:"कुछ गड़बड़ हुई। फिर कोशिश करें।",network:"कनेक्ट नहीं हो पाया। इंटरनेट जाँचें।",other_lang:"English"}
 };
-const CITIES = [["Ahmedabad",23.02,72.57],["Bengaluru",12.97,77.59],["Bhopal",23.26,77.41],["Bhubaneswar",20.30,85.82],["Chandigarh",30.73,76.78],["Chennai",13.08,80.27],["Coimbatore",11.02,76.96],["Dehradun",30.32,78.03],["Delhi",28.61,77.21],["Guwahati",26.14,91.74],["Hyderabad",17.39,78.49],["Indore",22.72,75.86],["Jaipur",26.91,75.79],["Kanpur",26.45,80.33],["Kochi",9.93,76.27],["Kolkata",22.57,88.36],["Lucknow",26.85,80.95],["Mumbai",19.08,72.88],["Nagpur",21.15,79.09],["Patna",25.59,85.14],["Pune",18.52,73.86],["Raipur",21.25,81.63],["Ranchi",23.34,85.31],["Srinagar",34.08,74.80],["Surat",21.17,72.83],["Thiruvananthapuram",8.52,76.94],["Varanasi",25.32,82.97],["Visakhapatnam",17.69,83.22]];
 let lang = "en", current = "", people = [], busy = false;
 try { lang = localStorage.getItem("lang") === "hi" ? "hi" : "en"; } catch {}
 const t = k => T[lang][k];
@@ -22,9 +21,7 @@ function words() {
   document.querySelectorAll(".lang").forEach(e => e.textContent = t("other_lang"));
   $("text").placeholder = t("placeholder");
   $("code").placeholder = t("passcode"); $("code").setAttribute("aria-label", t("passcode"));
-  const chosen = $("city").value;
-  $("city").replaceChildren(new Option(t("none"), ""), ...CITIES.map(c => new Option(c[0], c[0])), new Option(t("other"), "other"));
-  $("city").value = chosen;
+  $("place").placeholder = t("typePlace");
   if (document.querySelector(".empty")) welcome();
   $("send").setAttribute("aria-label", t("send")); $("menu").setAttribute("aria-label", t("menu")); $("tools").querySelector("summary").setAttribute("aria-label", t("options"));
   $("code-label").placeholder = t("label"); $("code-label").setAttribute("aria-label", t("label"));
@@ -88,7 +85,7 @@ function list() {
 }
 async function open(id) {
   current = id; $("app").classList.remove("open"); list();
-  if (!id) { $("details").reset(); $("coords").hidden = true; step(1); view(true); $("name").focus(); return; }
+  if (!id) { $("details").reset(); clearPlace(); step(1); view(true); $("name").focus(); return; }
   view(false); $("log").replaceChildren(); 
   try {
     const {messages} = await api({action:"history", user:id});
@@ -116,10 +113,9 @@ $("details").onsubmit = async ev => {
     if (!$("name").value.trim() || !$("date").value) { $("error").textContent = t("details"); return; }
     step(2); return;
   }
-  const city = $("city").value, found = CITIES.find(c => c[0] === city);
+  if ($("place").value.trim() && !picked) { $("error").textContent = t("pick"); return; }
   const body = {action:"save", name:$("name").value, date:$("date").value, gender:$("details").elements.gender.value, time:$("time").value,
-    lat: found ? found[1] : city === "other" ? $("lat").value : "", lon: found ? found[2] : city === "other" ? $("lon").value : "",
-    tz: city === "other" ? $("tz").value : "5.5"};
+    ...(picked ? {lat:picked.lat, lon:picked.lon, zone:picked.zone, place:picked.label} : {})};
   const button = ev.submitter; button.disabled = true;
   try { current = (await api(body)).user; await start(); }
   catch (e) { fail(e); }
@@ -141,10 +137,29 @@ $("composer").onsubmit = async ev => {
 function grow() { const x = $("text"); x.style.height = "auto"; x.style.height = x.scrollHeight + 2 + "px"; }
 $("text").oninput = grow;
 $("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } };
-$("city").onchange = () => $("coords").hidden = $("city").value !== "other";
+let picked = null, timer = 0;
+function clearPlace() { picked = null; clearTimeout(timer); $("places").hidden = true; $("places").replaceChildren(); }
+$("place").oninput = () => {
+  clearPlace(); $("error").textContent = "";
+  const q = $("place").value.trim();
+  if (q.length < 2) return;
+  timer = setTimeout(async () => {
+    let found;
+    try { found = (await api({action:"places", q})).places; } catch (e) { fail(e); return; }
+    if ($("place").value.trim() !== q) return;   // they kept typing
+    $("places").replaceChildren(...(found.length ? found.map(p => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.textContent = p.label;
+      b.onclick = () => { clearPlace(); picked = p; $("place").value = p.label; };
+      li.append(b); return li;
+    }) : [Object.assign(document.createElement("li"), {textContent: t("noPlace"), className: "hint"})]));
+    $("places").hidden = false;
+  }, 250);
+};
+$("place").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("places").querySelector("button")?.click(); } };
 $("new").onclick = () => open("");
 $("edit").onclick = () => {   // the same name and birth date update this person
-  $("details").reset(); $("name").value = people.find(p => p.id === current).name; $("coords").hidden = true; step(1); view(true);
+  $("details").reset(); $("name").value = people.find(p => p.id === current).name; clearPlace(); step(1); view(true);
 };
 $("back").onclick = () => step(1);
 document.addEventListener("click", e => { if (!e.target.closest("#tools summary")) $("tools").open = false; });
@@ -184,7 +199,7 @@ async function codeCall(body) {
   try { const d = await api(body); listCodes(d.codes); return d; }
   catch (e) { fail(e, "code-error"); }
 }
-$("access").onclick = () => { $("app").classList.remove("open"); $("code-new").hidden = true; $("code-list").replaceChildren(); $("codes").showModal(); codeCall({action:"codes"}); };
+$("access").onclick = () => { $("app").classList.remove("open"); $("code-new").hidden = true; $("check-result").textContent = ""; $("code-list").replaceChildren(); $("codes").showModal(); codeCall({action:"codes"}); };
 $("code-form").onsubmit = async ev => {
   ev.preventDefault();
   const d = await codeCall({action:"code_new", label:$("code-label").value});
@@ -195,6 +210,13 @@ const invite = () => `${location.origin}/#code=${$("code-value").textContent}`;
 $("link-copy").onclick = async () => {
   try { await navigator.clipboard.writeText(invite()); $("link-copy").textContent = t("copied"); }
   catch { prompt(t("copyLink"), invite()); }
+};
+$("check").onclick = async () => {
+  $("check-result").textContent = t("checking");
+  try {
+    const r = await api({action:"code_check"});
+    $("check-result").textContent = r.ok ? `${t("chatOk")} (${r.model})` : `${t("chatBad")}: ${r.error}`;
+  } catch (e) { $("check-result").textContent = ""; fail(e, "code-error"); }
 };
 $("signout").onclick = async () => { try { await api({action:"logout"}); location.reload(); } catch (e) { fail(e); } };
 async function enter() {
